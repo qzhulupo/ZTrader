@@ -1,0 +1,419 @@
+Key: trustedconnection, Value: False
+Key: server, Value: 192.168.0.241
+Key: port, Value: 1433
+Key: userid, Value: qingyu
+Key: password, Value: qingyu
+Key: logpath, Value: C:
+Directory already exists.
+LofFileName=/home/qzhu/ZTrader/ZTrader/log/ZTrader2024.10.17_08.52.50_478.txt
+/home/qzhu/ZTrader/ZTrader/log/ZTrader2024.10.17_08.52.50_478.txt is created.
+read cfg file
+Key: trustedconnection, Value: False
+Key: server, Value: 192.168.0.241
+Key: port, Value: 1433
+Key: userid, Value: qingyu
+Key: password, Value: qingyu
+Key: logpath, Value: C:
+to generate LTrader SIM_NIGHT_1ES+1TY
+Start LTrader:SIM_NIGHT_1ES+1TY
+DBGClass init SIM_NIGHT_1ES+1TY
+Key: trustedconnection, Value: False
+Key: server, Value: 192.168.0.241
+Key: port, Value: 1433
+Key: userid, Value: qingyu
+Key: password, Value: qingyu
+Key: logpath, Value: C:
+No logfile can be found at /home/qzhu/ZTrader/LTrader/log
+Log File for spread is opened with Name=/home/qzhu/ZTrader/LTrader/log/LT2024.10.17_08.52.50_612_NIGHT_1ES+1TY.txt
+DBG InitedSIM_NIGHT_1ES+1TY
+read cfg file
+Key: trustedconnection, Value: False
+Key: server, Value: 192.168.0.241
+Key: port, Value: 1433
+Key: userid, Value: qingyu
+Key: password, Value: qingyu
+Key: logpath, Value: C:
+cDBSQLHandler Inited
+To init orderHandler iSpdNo=0
+qzhu-XPS-8700 127.0.1.1, iLegN=2
+UDP socket created successfully
+UDP socket created successfully
+OrderHandler is initilized for SIM_NIGHT_1ES+1TY
+orderHandler is inited for SIM_NIGHT_1ES+1TY
+UDP socket created and bound to port 49000
+Threads tOdrHandler,tAPIPrc,tAPIOdr are started
+LoadNewSpread done iOdrHdlPort=49000
+BGServiceHandler::Init
+******ACT: OdrHandleThreadRun Thread is started
+BGServiceHandler:iOdrHdlPort=49000 qzhu-XPS-8700127.0.1.1
+UDP socket created successfully
+BGServiceHandler:udpBGReporterClient is opened
+-------------------ACT: OrderHandler Timer is started. iOdrHdlPort=49000
+Spread: SIM_NIGHT_1ES+1TY is started with No=0
+new LTrader is generated SIM_NIGHT_1ES+1TY
+timer thread started
+to generate LTrader SIM_NIGHT_1GC-1SI
+BGServiceHandler thread is initiated
+Start LTrader:SIM_NIGHT_1GC-1SI
+DBGClass init SIM_NIGHT_1GC-1SI
+Key: trustedconnection, Value: False
+Key: server, Value: 192.168.0.241
+Key: port, Value: 1433
+Key: userid, Value: qingyu
+Key: password, Value: qingyu
+Key: logpath, Value: C:
+No logfile can be found at /home/qzhu/ZTrader/LTrader/log
+Log File for spread is opened with Name=/home/qzhu/ZTrader/LTrader/log/LT2024.10.17_08.52.50_711_NIGHT_1GC-1SI.txt
+DBG InitedSIM_NIGHT_1GC-1SI
+read cfg file
+Key: trustedconnection, Value: False
+Key: server, Value: 192.168.0.241
+Key: port, Value: 1433
+Key: userid, Value: qingyu
+Key: password, Value: qingyu
+Key: logpath, Value: C:
+cDBSQLHandler Inited
+To init orderHandler iSpdNo=1
+qzhu-XPS-8700 127.0.1.1, iLegN=2
+UDP socket created successfully
+UDP socket created successfully
+OrderHandler is initilized for SIM_NIGHT_1GC-1SI
+orderHandler is inited for SIM_NIGHT_1GC-1SI
+UDP socket created and bound to port 49001
+******ACT: OdrHandleThreadRun Thread is started
+Threads tOdrHandler,tAPIPrc,tAPIOdr are started
+LoadNewSpread done iOdrHdlPort=49001
+BGServiceHandler::Init
+BGServiceHandler:iOdrHdlPort=49001 -------------------ACT: OrderHandler Timer is started. iOdrHdlPort=qzhu-XPS-870049001
+127.0.1.1
+UDP socket created successfully
+BGServiceHandler:udpBGReporterClient is opened
+timer thread started
+Spread: SIM_NIGHT_1GC-1SI is started with No=1
+new LTrader is generated SIM_NIGHT_1GC-1SI
+ZTrader is started
+BGServiceHandler thread is initiated
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send messagesendUDPPacket Error: Failed to send message
+one second
+
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send messageone second
+
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one secondone second
+
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send messageone second
+
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send messagesendUDPPacket Error: Failed to send message
+one second
+
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send messagesendUDPPacket Error: Failed to send message
+one second
+
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send messagesendUDPPacket Error: Failed to send message
+one second
+
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+one second
+sendUDPPacket Error: Failed to send message
+sendUDPPacket Error: Failed to send message
+one second
+one second

@@ -1,0 +1,14 @@
+build/
+bin/
+out/
+*.o
+*.obj
+*.so
+*.a
+*.dll
+*.exe
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
