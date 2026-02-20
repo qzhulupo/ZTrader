@@ -7,7 +7,7 @@ void OrderHandler::SndRegToConsoleAndMonitor()
     try
     {
         //cout<<"SndRegToConsoleAndMonitor"<<endl;
-        string sRegMsg = EncodeRegMsg();
+        std::string sRegMsg = EncodeRegMsg();
         if (cSetting.bCommEnabled == true)
         {            
             cCmm->sendUDPPacket(udpZTMReport, cSetting.sZTMIpAddr, cSetting.iZTMPort, sRegMsg);
@@ -18,31 +18,31 @@ void OrderHandler::SndRegToConsoleAndMonitor()
         if (1 == (iSysSecondCounter % 300))
         {
             if (cSetting.bCommEnabled == true)
-                DBG->LogPrint(0, "SNDTO:" + cSetting.sZTMIpAddr + "::" + to_string(cSetting.iZTMPort) + ", RegMsg=" + sRegMsg);
+                DBG->LogPrint(0, "SNDTO:" + cSetting.sZTMIpAddr + "::" + std::to_string(cSetting.iZTMPort) + ", RegMsg=" + sRegMsg);
             else
                 DBG->LogPrint(0, "AliveMsg:" + sRegMsg);
         }
     }
-    catch (exception& cE)
-    { DBG->LogPrintErr("SndRegToConsoleAndMonitor(): sZTMIpAddr=" + cSetting.sZTMIpAddr + ", iZTMPort=" + to_string(cSetting.iZTMPort) + ", Err=" + string(cE.what())); }
+    catch (std::exception& cE)
+    { DBG->LogPrintErr("SndRegToConsoleAndMonitor(): sZTMIpAddr=" + cSetting.sZTMIpAddr + ", iZTMPort=" + std::to_string(cSetting.iZTMPort) + ", Err=" + std::string(cE.what())); }
 }
 
 // System: report the reg to Console if the position changed
-void OrderHandler::SndMsgToMonitor(const string& sMsg)
+void OrderHandler::SndMsgToMonitor(const std::string& sMsg)
 {
     // setup the status update 
     try
     {
         cCmm->sendUDPPacket(udpZTMReport, cSetting.sZTMIpAddr, cSetting.iZTMPort, sMsg);          
-        DBG->LogPrint(0, "SNDTO: SndMsgToMonitor: IP=" + cSetting.sZTMIpAddr + ", Port=" + to_string(cSetting.iZTMPort)  + ", " + sMsg);
+        DBG->LogPrint(0, "SNDTO: SndMsgToMonitor: IP=" + cSetting.sZTMIpAddr + ", Port=" + std::to_string(cSetting.iZTMPort)  + ", " + sMsg);
     }
-    catch (exception& cE)
-    { DBG->LogPrintErr("SndRegToMonitor(): Ip=" + cSetting.sZTMIpAddr + ", Port=" + to_string(cSetting.iZTMPort) + "Err=" + string(cE.what())); }
+    catch (std::exception& cE)
+    { DBG->LogPrintErr("SndRegToMonitor(): Ip=" + cSetting.sZTMIpAddr + ", Port=" + std::to_string(cSetting.iZTMPort) + "Err=" + std::string(cE.what())); }
 }
 
 
 // Encode: registration message
-string OrderHandler::EncodeRegMsg()
+std::string OrderHandler::EncodeRegMsg()
 {             
     int iHld[iLegN];
     double dLegMA[iLegN];
@@ -60,10 +60,10 @@ string OrderHandler::EncodeRegMsg()
             dLegMA[i] = 0;
     }
 
-    string sHold = cCmm->arrayToString(iHld, iLegN);   
-    string sLegMA = cCmm->arrayToString(dLegMA, iLegN);
-    string sBidP = cCmm->arrayToString(dBidP, iLegN);
-    string sAskP = cCmm->arrayToString(dAskP, iLegN);
+    std::string sHold = cCmm->arrayToString(iHld, iLegN);   
+    std::string sLegMA = cCmm->arrayToString(dLegMA, iLegN);
+    std::string sBidP = cCmm->arrayToString(dBidP, iLegN);
+    std::string sAskP = cCmm->arrayToString(dAskP, iLegN);
 
     // MA
     double dMaP = 0;
@@ -82,33 +82,33 @@ string OrderHandler::EncodeRegMsg()
         dDistance = (cSpread.dSpdP - cSpread.GetSpdMaP()) / (dDevMult * cSpread.dDeviation);
     }
 
-    string sExchange = "LIVE";
+    std::string sExchange = "LIVE";
     if (eApiEnv == APIENV::Sim)
         sExchange = "TTSIM";
 
-    string sSnd = "";
+    std::string sSnd = "";
     int iTradeSize = cSpread.iMaxEntry;
     sSnd = "SoftwareName=LTrader,";
     sSnd += "MsgTp=" + cSpdAlgo->messageTpToString(MessageTp::Registration) + ",";
     sSnd += "SpdName=" + cSpread.sSpdName + ",";
     sSnd += "HostName=" + sHostName + ",";
     sSnd += "IpAddr=" + sHostIp + ",";
-    sSnd += "Port=" + to_string(iOdrHdlPort) + ",";
+    sSnd += "Port=" + std::to_string(iOdrHdlPort) + ",";
     sSnd += "Exchange=" + sExchange + ",";    
     sSnd += "HoldNum=" + sHold + ",";       
-    sSnd += "MaxE=" + to_string(cSpread.iMaxEntry) + ",";
-    sSnd += "CurMaxE=" + to_string(GetValidEntryNum()) + ",";
-    sSnd += "LegN=" + to_string(iLegN) + ",";
+    sSnd += "MaxE=" + std::to_string(cSpread.iMaxEntry) + ",";
+    sSnd += "CurMaxE=" + std::to_string(GetValidEntryNum()) + ",";
+    sSnd += "LegN=" + std::to_string(iLegN) + ",";
     sSnd += "WinSize=" + cCmm->doubleToString(cSpread.dWinSize) + ",";
     sSnd += "CurWinSize=" + cCmm->doubleToString(GetCurrentWinSize()) + ",";
     sSnd += "Dev=" + cCmm->doubleToString(cSpread.dDeviation) + ",";
     sSnd += "RiskLimit=" + cCmm->doubleToString(cSpread.dRiskLimit) + ",";    
-    sSnd += "TradeSize=" + to_string(iTradeSize) + ",";
-    sSnd += "PotentialSize=" + to_string(iPotentialSize) + ",";
+    sSnd += "TradeSize=" + std::to_string(iTradeSize) + ",";
+    sSnd += "PotentialSize=" + std::to_string(iPotentialSize) + ",";
     sSnd += "ResidualSize=" + cCmm->arrayToString(iResidualSize, iLegN) + ",";
-    sSnd += "OpenPL=" + to_string(int(round(cSpread.dCycleOpenPL))) + ",";
-    sSnd += "ClosedPL=" + to_string(int(round(cSpread.dTodayOutCyclePL + cSpread.dCycleClosedPL - cSpread.dCycleClosedCost))) + ",";
-    sSnd += "CycPPL=" + to_string(int(round(cSpread.dCyclePotentialPL))) + ",";
+    sSnd += "OpenPL=" + std::to_string(int(round(cSpread.dCycleOpenPL))) + ",";
+    sSnd += "ClosedPL=" + std::to_string(int(round(cSpread.dTodayOutCyclePL + cSpread.dCycleClosedPL - cSpread.dCycleClosedCost))) + ",";
+    sSnd += "CycPPL=" + std::to_string(int(round(cSpread.dCyclePotentialPL))) + ",";
     sSnd += "OdrHdlStat=" + cSpdAlgo->odrHdlStatToString(eOdrHdlStat) + ",";
     sSnd += "MaP=" + cCmm->doubleToString(dMaP) + ",";
     sSnd += "LegMA=" + sLegMA + ",";
@@ -119,7 +119,7 @@ string OrderHandler::EncodeRegMsg()
     sSnd += "AskP=" + sAskP + ",";
     sSnd += "PauseFlag=" + cCmm->boolToString(bPauseFlag) + ",";
     sSnd += "WarnEvent=" + cSpdAlgo->warnEventToString(eWarnEvent) + ",";
-    sSnd += "OdrNum=" + to_string(lInitSpdOdr.size()) + "|" + to_string(lExitSpdOdr.size()) + ",";
+    sSnd += "OdrNum=" + std::to_string(lInitSpdOdr.size()) + "|" + std::to_string(lExitSpdOdr.size()) + ",";
     sSnd += "Distance=" + cCmm->doubleToString(dDistance) + ",";
     sSnd += "ServerUp=" + cCmm->boolToString(bServerUpFlag) + ",";
     sSnd += "EntryShift=" + cCmm->doubleToString(cSpread.dPEntryShift) + "|" + cCmm->doubleToString(cSpread.dNEntryShift) + ",";
@@ -136,23 +136,23 @@ string OrderHandler::EncodeRegMsg()
 // Snd: spread fill message
 void OrderHandler::SndSpdFillMsg(SpdFillObj& cSpdFill)
 {
-    string sSnd = "SoftwareName=LTrader,";
+    std::string sSnd = "SoftwareName=LTrader,";
     sSnd += "MsgTp=" + cSpdAlgo->messageTpToString(MessageTp::SpdFill) + ",";
     sSnd += "SpdName=" + cSpread.sSpdName + ",";
     sSnd += "HostName=" + sHostName + ",";
     sSnd += "IpAddr=" + sHostIp + ",";
-    sSnd += "Port=" + to_string(iOdrHdlPort) + ",";
+    sSnd += "Port=" + std::to_string(iOdrHdlPort) + ",";
 
     // add spread inforamtion
     sSnd += "HoldNum=" + cCmm->arrayToString(iHoldNum, iLegN) + ",";
     sSnd += "ResidualSize=" +cCmm->arrayToString(iResidualSize, iLegN) + ",";
 
     sSnd += "SpdFillTime=" + cCmm->timeToString(cSpdFill.cTime) + ",";
-    sSnd += "SpdFillQty=" +  to_string(round(cSpdFill.dQty*100)/100) + ",";
-    sSnd += "SpdFillPrc=" + to_string(round(cSpdFill.dAvSpdPrice*1e10)/1e10) + ",";
-    sSnd += "SpdFillExpectPrc=" + to_string(round(cSpdFill.dExpectSpdPrc*1e10)/1e10)+ ",";
-    sSnd += "SpdFillEntry=" + to_string(cSpdFill.iEntry) + ",";
-    sSnd += "CycleNo=" + to_string(cSpdFill.iCycleNo) + ",";
+    sSnd += "SpdFillQty=" +  std::to_string(round(cSpdFill.dQty*100)/100) + ",";
+    sSnd += "SpdFillPrc=" + std::to_string(round(cSpdFill.dAvSpdPrice*1e10)/1e10) + ",";
+    sSnd += "SpdFillExpectPrc=" + std::to_string(round(cSpdFill.dExpectSpdPrc*1e10)/1e10)+ ",";
+    sSnd += "SpdFillEntry=" + std::to_string(cSpdFill.iEntry) + ",";
+    sSnd += "CycleNo=" + std::to_string(cSpdFill.iCycleNo) + ",";
     sSnd += "SpdFillOdrNt=" + cSpdAlgo->odrTpToString(cSpdFill.eOdrTp);
 
     SndMsgToMonitor(sSnd);    
@@ -161,31 +161,31 @@ void OrderHandler::SndSpdFillMsg(SpdFillObj& cSpdFill)
 // Snd: close message
 void OrderHandler::SndCloseMsg()
 {
-    string sSnd = "SoftwareName=LTrader,";
+    std::string sSnd = "SoftwareName=LTrader,";
     sSnd += "MsgTp=" + cSpdAlgo->messageTpToString(MessageTp::Close) + ",";
     sSnd += "SpdName=" + cSpread.sSpdName + ",";
     sSnd += "HostName=" + sHostName + ",";
     sSnd += "IpAddr=" + sHostIp + ",";
-    sSnd += "Port=" + to_string(iOdrHdlPort) + ",";
+    sSnd += "Port=" + std::to_string(iOdrHdlPort) + ",";
     sSnd += "Exchange=" + cSpread.cLegs[0].sExchange + ",";
 
     SndMsgToMonitor(sSnd);    
 }
 
 // decode message
-bool OrderHandler::DecodeMsg(Msg& cMsg, string& sRcv)
+bool OrderHandler::DecodeMsg(Msg& cMsg, std::string& sRcv)
 {
     try
     {
         // message initialized
         cMsg.Init();
-        vector<string> vPara = cCmm->splitString( sRcv, ",");
-        string sHoldNum = "";
-        string sLegMA = "";
+        std::vector<std::string> vPara = cCmm->splitString( sRcv, ",");
+        std::string sHoldNum = "";
+        std::string sLegMA = "";
 
         for (int j = 0; j < vPara.size(); j++)
         {            
-            vector<string> sNameValue = cCmm->splitString(vPara[j], "=");
+            std::vector<std::string> sNameValue = cCmm->splitString(vPara[j], "=");
             if("SoftwareName"==sNameValue[0]) cMsg.sSoftwareName = sNameValue[1];
             else if("MsgTp"==sNameValue[0])cMsg.eMsgTp = cSpdAlgo->stringToMessageTp(sNameValue[1]);
             else if("SpdName"==sNameValue[0])cMsg.sSpdName = sNameValue[1];
@@ -219,20 +219,20 @@ bool OrderHandler::DecodeMsg(Msg& cMsg, string& sRcv)
         }
 
         if (sHoldNum.size()>0){
-            vector<string> sEP = cCmm->splitString(sHoldNum, "|"); 
+            std::vector<std::string> sEP = cCmm->splitString(sHoldNum, "|"); 
             for (int iLegId = 0; iLegId < sEP.size(); iLegId++)
                 cMsg.iHoldNum[iLegId] = stoi(sEP[iLegId]);            
         }
 
         if (sLegMA.size()>0){
-            vector<string> sLMA =cCmm->splitString(sLegMA, "|"); 
+            std::vector<std::string> sLMA =cCmm->splitString(sLegMA, "|"); 
             for (int iLegId = 0; iLegId < sLMA.size(); iLegId++)
                 cMsg.dLegMA[iLegId] = stod(sLMA[iLegId]);                    
         }
                
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DecodeRegMsg(): " + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DecodeRegMsg(): " + std::string(e.what())); }
     return false;
 }

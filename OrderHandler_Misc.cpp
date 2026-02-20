@@ -7,7 +7,7 @@ void OrderHandler::ResetEntryInfoList()
     {     
         // get a pair list sorted by init level 
         sort(lPairList.begin(), lPairList.end());
-        vector<PairDef> lInitPairList;
+        std::vector<PairDef> lInitPairList;
         lInitPairList.clear();
         for (int i = 0; i < cSpread.iMaxEntry; i++)
         {
@@ -69,8 +69,8 @@ void OrderHandler::ResetEntryInfoList()
         // entryinfo list
         DBG->LogPrintEntryInfoList(lEntryInfo, iLegN);
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("ResetEntryInfoList():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("ResetEntryInfoList():" + std::string(e.what())); }
     catch(...)
     { DBG->LogPrintErr("ResetEntryInfoList():"); }
 }
@@ -141,7 +141,7 @@ void OrderHandler::AddNewFill(int iEId, int iLeg, int iQty, double dPrc)
     {
         if ((lEntryInfo[iEId].iLastFillQty[iLeg] != 0) && (cCmm->Sign(iQty) != cCmm->Sign(lEntryInfo[iEId].iLastFillQty[iLeg])))
         {
-            DBG->LogPrintErr("AddNewFill(): Wrong Sign, iLastFillQty=" + to_string(lEntryInfo[iEId].iLastFillQty[iLeg]) + ", iQty=" + to_string(iQty));
+            DBG->LogPrintErr("AddNewFill(): Wrong Sign, iLastFillQty=" + std::to_string(lEntryInfo[iEId].iLastFillQty[iLeg]) + ", iQty=" + std::to_string(iQty));
             lEntryInfo[iEId].ClearLastFill(); 
         }
 
@@ -152,8 +152,8 @@ void OrderHandler::AddNewFill(int iEId, int iLeg, int iQty, double dPrc)
             lEntryInfo[iEId].dLastFillPrice[iLeg] = (lEntryInfo[iEId].iLastFillQty[iLeg] * lEntryInfo[iEId].dLastFillPrice[iLeg] + dPrc * iQty) / iNewQty;
         lEntryInfo[iEId].iLastFillQty[iLeg] = iNewQty;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("AddNewFill():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("AddNewFill():" + std::string(cE.what())); }
 }    
 
 
@@ -162,10 +162,10 @@ void OrderHandler::SetSpdFill(SpdOdr& cSpdOdr)
 {
     int iEId = GetEIdOnEntry(cSpdOdr.iEntry);
     if((iEId<0) || (iEId>=lEntryInfo.size()))
-    {DBG->LogPrintErr("SetSpdFill, Wong EID=" + to_string(iEId)); return;}
-    DBG->LogPrint(0, "SetSpdFill calculation started. Legsize=" + to_string(cSpread.cLegs.size()) + ", EId=" + to_string(iEId)
-         + ", SIZE qTY=" + to_string(sizeof(lEntryInfo[iEId].iLastFillQty)) + ", lastp=" + to_string(sizeof(lEntryInfo[iEId].dLastFillPrice))
-        + ", expectp=" + to_string(sizeof(lEntryInfo[iEId].dExpectFillPrice)));
+    {DBG->LogPrintErr("SetSpdFill, Wong EID=" + std::to_string(iEId)); return;}
+    DBG->LogPrint(0, "SetSpdFill calculation started. Legsize=" + std::to_string(cSpread.cLegs.size()) + ", EId=" + std::to_string(iEId)
+         + ", SIZE qTY=" + std::to_string(sizeof(lEntryInfo[iEId].iLastFillQty)) + ", lastp=" + std::to_string(sizeof(lEntryInfo[iEId].dLastFillPrice))
+        + ", expectp=" + std::to_string(sizeof(lEntryInfo[iEId].dExpectFillPrice)));
 
     // set up the fill object
     SpdFillObj cSpdFill;
@@ -191,11 +191,11 @@ void OrderHandler::SetSpdFill(SpdOdr& cSpdOdr)
     cSpread.dCycleSlippage += dSlippage;
     if (dSlippage != 0)
     {
-        DBG->LogPrint(0, "INFO: Slippage incurred. dQty=" + to_string(cSpdFill.dQty)
-            + ", dSpdPV=" + to_string(dSpdPV)
-            + ", dAvSpdPrice=" + to_string(cSpdFill.dAvSpdPrice)
-            + ", dExpectSpdPrc=" + to_string(cSpdFill.dExpectSpdPrc)
-            + ", dSlippage=" + to_string(dSlippage));
+        DBG->LogPrint(0, "INFO: Slippage incurred. dQty=" + std::to_string(cSpdFill.dQty)
+            + ", dSpdPV=" + std::to_string(dSpdPV)
+            + ", dAvSpdPrice=" + std::to_string(cSpdFill.dAvSpdPrice)
+            + ", dExpectSpdPrc=" + std::to_string(cSpdFill.dExpectSpdPrc)
+            + ", dSlippage=" + std::to_string(dSlippage));
     }
 
     // save the spread price
@@ -216,7 +216,7 @@ void OrderHandler::UpdateOdrHandlerStateForEmpltyHolding()
 
         if ((eMaType == MaType::CutMA) || (eMaType == MaType::AutoExitMA))
         {
-            DBG->LogPrint(0, "INFO: UpdateOdrHandlerStateForEmpltyHolding:: MAType is reset to real MA. OlddMaP=" + to_string(cSpread.GetSpdMaP()) + ", NewMaP=" + to_string(cSpread.GetRealSpdMaP()));
+            DBG->LogPrint(0, "INFO: UpdateOdrHandlerStateForEmpltyHolding:: MAType is reset to real MA. OlddMaP=" + std::to_string(cSpread.GetSpdMaP()) + ", NewMaP=" + std::to_string(cSpread.GetRealSpdMaP()));
             cSpread.SetMaPToRealMaP();
             eMaType = MaType::NormalMA;
         }
@@ -226,8 +226,8 @@ void OrderHandler::UpdateOdrHandlerStateForEmpltyHolding()
         if (eOdrHdlStat == OdrHdlStat::StopInit)
             eOdrHdlStat = OdrHdlStat::Loaded;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("UpdateOdrHandlerStateForEmpltyHolding():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("UpdateOdrHandlerStateForEmpltyHolding():" + std::string(cE.what())); }
 }
 
 // PRICE: Update the spread price after receiving depth price update
@@ -266,8 +266,8 @@ void OrderHandler::UpdateSpreadPrice()
         if (dTmp != INVALID_DECIMAL)
             cSpread.dSpdP = dTmp;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("UpdateSpreadPrice()" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("UpdateSpreadPrice()" + std::string(cE.what())); }
 }
 
 // PC control: update the Position control flag
@@ -340,8 +340,8 @@ void OrderHandler::UpdateEntryInfoPrice()
                     if (cSpread.dSpdP > lEntryInfo[iEId].dSpdPrc)
                     {
                         lEntryInfo[iEId].bInitBBO = false;
-                        DBG->LogPrint(0, "INFO: bInitBBO is reset to false for iEntry=" + to_string(lEntryInfo[iEId].iEntry) + ", dSpdP=" + to_string(cSpread.dSpdP) + 
-                            ", EntrySpdP=" + to_string(lEntryInfo[iEId].dSpdPrc));
+                        DBG->LogPrint(0, "INFO: bInitBBO is reset to false for iEntry=" + std::to_string(lEntryInfo[iEId].iEntry) + ", dSpdP=" + std::to_string(cSpread.dSpdP) + 
+                            ", EntrySpdP=" + std::to_string(lEntryInfo[iEId].dSpdPrc));
                     }
                 }
                 else if (lEntryInfo[iEId].iEntry < 0)
@@ -349,15 +349,15 @@ void OrderHandler::UpdateEntryInfoPrice()
                     if (cSpread.dSpdP < lEntryInfo[iEId].dSpdPrc)
                     {
                         lEntryInfo[iEId].bInitBBO = false;
-                        DBG->LogPrint(0, "INFO: bInitBBO is reset to false for iEntry=" + to_string(lEntryInfo[iEId].iEntry) + ", dSpdP=" + to_string(cSpread.dSpdP) + 
-                            ", EntrySpdP=" + to_string(lEntryInfo[iEId].dSpdPrc));
+                        DBG->LogPrint(0, "INFO: bInitBBO is reset to false for iEntry=" + std::to_string(lEntryInfo[iEId].iEntry) + ", dSpdP=" + std::to_string(cSpread.dSpdP) + 
+                            ", EntrySpdP=" + std::to_string(lEntryInfo[iEId].dSpdPrc));
                     }
                 }
             }
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("UpdateEntryInfoPrice():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("UpdateEntryInfoPrice():" + std::string(cE.what())); }
 }
 
 void OrderHandler::UpdateEntryInfoPrice(int iEId)
@@ -396,8 +396,8 @@ void OrderHandler::UpdateEntryInfoPrice(int iEId)
             }
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("UpdateEntryInfoPrice():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("UpdateEntryInfoPrice():" + std::string(cE.what())); }
 }
 
 // PRICE: update the price and quanity ladder
@@ -426,7 +426,7 @@ void OrderHandler::UpdateHoldingInfoOnFill(FillObj& cFillObj)
 
         if( (iId<0) || (iId>=sizeof(iHoldNum)) || (iId>=cSpread.cLegs.size()))
         {
-            DBG->LogPrintErr("iId out of range=" + to_string(iId)+ ", SizeofHoldNum=" + to_string(sizeof(iHoldNum)));
+            DBG->LogPrintErr("iId out of range=" + std::to_string(iId)+ ", SizeofHoldNum=" + std::to_string(sizeof(iHoldNum)));
             return;
         }
 
@@ -460,8 +460,8 @@ void OrderHandler::UpdateHoldingInfoOnFill(FillObj& cFillObj)
             cSpread.cLegs[iId].dOpenAvBuyP = (dOpenBuyP * iOpenBuyQ + iQ * dP) / cSpread.cLegs[iId].iOpenBuyQ;
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("UpdateLegPLInfo():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("UpdateLegPLInfo():" + std::string(cE.what())); }
 }
 
 // PL: update spread P/L
@@ -511,16 +511,16 @@ void OrderHandler::UpdatePL()
                 cSpread.dCycleClosedPL += (dCyclePL - cSpread.dCycleClosedPL) * abs(cSpread.dLastSpdQty - dSpdQty) / abs(cSpread.dLastSpdQty);
                 cSpread.dCycleClosedCost += abs(cSpread.dLastSpdQty - dSpdQty) * dSpdTransCost;
 
-                DBG->LogPrint(0, "INFO: dCyclePL=" + to_string(dCyclePL)
-                    + ", dCycleOpenPL=" + to_string(dCyclePL - cSpread.dCycleClosedPL)
-                    + ", dCycleClosedPL=" + to_string(cSpread.dCycleClosedPL)
-                    + ", dCycleClosedCost=" + to_string(cSpread.dCycleClosedCost));
+                DBG->LogPrint(0, "INFO: dCyclePL=" +  std::to_string(dCyclePL)
+                    + ", dCycleOpenPL=" + std::to_string(dCyclePL - cSpread.dCycleClosedPL)
+                    + ", dCycleClosedPL=" + std::to_string(cSpread.dCycleClosedPL)
+                    + ", dCycleClosedCost=" + std::to_string(cSpread.dCycleClosedCost));
             }
 
             // update the LastSpdQty
             if (cSpread.dLastSpdQty != dSpdQty)
             {
-                DBG->LogPrint(0, "INFO: SpdQty change, OldQty=" + to_string(cSpread.dLastSpdQty) + ", NewQty=" + to_string(dSpdQty));
+                DBG->LogPrint(0, "INFO: SpdQty change, OldQty=" + std::to_string(cSpread.dLastSpdQty) + ", NewQty=" + std::to_string(dSpdQty));
                 cSpread.dLastSpdQty = dSpdQty;
             }
         }
@@ -532,8 +532,8 @@ void OrderHandler::UpdatePL()
         if ((true == IsEveryOrderHedged()) && (true == cSpread.IsPrcValid()))
             cSpread.dCyclePotentialPL = CalculatePotentailPL();
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("UpdatePL(): " + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("UpdatePL(): " + std::string(cE.what())); }
 }
 
 //
@@ -547,22 +547,22 @@ void OrderHandler::UpdatePLForRollOver(int iRQty[])
         if (dRSpdQty == 0) { DBG->LogPrint(0, "INFO: UpdatePLForRollOver: Qty=0"); return; }
 
         // update the closed PL if any position get exited.
-        DBG->LogPrint(0, "INFO: UpdatePLForRollOver(Before): dRSpdQty=" + to_string(dRSpdQty)
-            + ", dSpdQty=" + to_string(dSpdQty)
-            + ", dCycleClosedPL=" + to_string(cSpread.dCycleClosedPL)
-            + ", dCycleOpenPL=" + to_string(cSpread.dCycleOpenPL));
+        DBG->LogPrint(0, "INFO: UpdatePLForRollOver(Before): dRSpdQty=" + std::to_string(dRSpdQty)
+            + ", dSpdQty=" + std::to_string(dSpdQty)
+            + ", dCycleClosedPL=" + std::to_string(cSpread.dCycleClosedPL)
+            + ", dCycleOpenPL=" + std::to_string(cSpread.dCycleOpenPL));
 
         // ClosedPL
         double dCyclePL = cSpread.dCycleOpenPL + cSpread.dCycleClosedPL;
         cSpread.dCycleClosedPL += cSpread.dCycleOpenPL * abs(dRSpdQty) / (abs(dSpdQty) + abs(dRSpdQty));
         cSpread.dCycleOpenPL = dCyclePL - cSpread.dCycleClosedPL;
 
-        DBG->LogPrint(0, "INFO: UpdatePLForRollOver(After): dSpdQty=" + to_string(dSpdQty)
-            + ", dCycleClosedPL=" + to_string(cSpread.dCycleClosedPL)
-            + ", dCycleOpenPL=" + to_string(cSpread.dCycleOpenPL));
+        DBG->LogPrint(0, "INFO: UpdatePLForRollOver(After): dSpdQty=" + std::to_string(dSpdQty)
+            + ", dCycleClosedPL=" + std::to_string(cSpread.dCycleClosedPL)
+            + ", dCycleOpenPL=" + std::to_string(cSpread.dCycleOpenPL));
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("UpdatePLForRollOver():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("UpdatePLForRollOver():" + std::string(cE.what())); }
 }
 
 // PL: update max P/L
@@ -630,12 +630,12 @@ void OrderHandler::UpdateCycleInfo(CycleInfo& cCycInfo)
 
 
     // eex bad cycle flag
-    DBG->LogPrint(0, "INFO: CycleInfo: iCycleNo=" + to_string(cCycInfo.iCycleNo)
-            + ", dRealPL=" + to_string(cCycInfo.dRealPL)
-            + ", dTransCost=" + to_string(cCycInfo.dTransCost)
-            + ", dTodayOutCyclePL=" + to_string(cSpread.dTodayOutCyclePL)
-            + ", dTodayMaxProfit=" + to_string(cSpread.dTodayMaxProfit)
-            + ", dCycleSlippage=" + to_string(cCycInfo.dSlippage));
+    DBG->LogPrint(0, "INFO: CycleInfo: iCycleNo=" + std::to_string(cCycInfo.iCycleNo)
+            + ", dRealPL=" + std::to_string(cCycInfo.dRealPL)
+            + ", dTransCost=" + std::to_string(cCycInfo.dTransCost)
+            + ", dTodayOutCyclePL=" + std::to_string(cSpread.dTodayOutCyclePL)
+            + ", dTodayMaxProfit=" + std::to_string(cSpread.dTodayMaxProfit)
+            + ", dCycleSlippage=" + std::to_string(cCycInfo.dSlippage));
 }       
 
 // GET: get a workleg for flatten
@@ -775,7 +775,7 @@ int OrderHandler::GetEIdOnEntry(int iEntry)
 }
 
 // GET: get order id on entry
-int OrderHandler::GetIdOfOrder(const string& sSitekey, OdrTp eOdrTp)
+int OrderHandler::GetIdOfOrder(const std::string& sSitekey, OdrTp eOdrTp)
 {
     if (eOdrTp == OdrTp::InitOdr)
     {
@@ -822,8 +822,8 @@ int OrderHandler::GetValidEntryNum()
         }
         return iNum;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("GetValidEntryNum():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("GetValidEntryNum():" + std::string(cE.what())); }
     return INVALID_INT;
 }
 
@@ -842,8 +842,8 @@ double OrderHandler::GetSpdQty(int iQty[])
         
         return dSpdQty;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("GetSpdQty:" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("GetSpdQty:" + std::string(cE.what())); }
     return 0;
 }
 
@@ -924,16 +924,16 @@ int OrderHandler::GetFirstPCPEntry()
 // System: show order status
 void OrderHandler::ShowOdrStatus(int iOId, SpdOdr& cSpdOdr, OdrTp eOdrTp)
 {
-    string sOut = "ORDERSTAT: " + cSpdAlgo->odrTpToString(eOdrTp);
-    sOut += "Order[" + to_string(iOId) + "]: Qty=" + to_string(cSpdOdr.iOdrQ);
-    sOut += ", Fill=" + to_string(cSpdOdr.iFillQ);
-    sOut += ", Del=" + to_string(cSpdOdr.iDelQ);
+    std::string sOut = "ORDERSTAT: " + cSpdAlgo->odrTpToString(eOdrTp);
+    sOut += "Order[" + std::to_string(iOId) + "]: Qty=" + std::to_string(cSpdOdr.iOdrQ);
+    sOut += ", Fill=" + std::to_string(cSpdOdr.iFillQ);
+    sOut += ", Del=" + std::to_string(cSpdOdr.iDelQ);
     sOut += ", SiteKey=" + cSpdOdr.sSiteKey;
-    sOut += ", Entry=" + to_string(cSpdOdr.iEntry);
-    sOut += ", LegId=" + to_string(cSpdOdr.iLegId);            
+    sOut += ", Entry=" + std::to_string(cSpdOdr.iEntry);
+    sOut += ", LegId=" + std::to_string(cSpdOdr.iLegId);            
     sOut += ", Price=" + cSpdOdr.sPrice;
     sOut += ", State=" + cSpdAlgo->odrStateToString(cSpdOdr.eState);
-    sOut += ", WLeg=" + to_string(cSpread.iWLegId);           
+    sOut += ", WLeg=" + std::to_string(cSpread.iWLegId);           
     DBG->LogPrint(0, sOut);
 }
 
@@ -942,7 +942,7 @@ void OrderHandler::ShowEntryInfo()
     // entry info           
     for (int i = 0; i < lEntryInfo.size(); i++)
     {
-        DBG->LogPrint(0, "EntryInfo[" + to_string(i) + "], Entry=" + to_string(lEntryInfo[i].iEntry)
+        DBG->LogPrint(0, "EntryInfo[" + std::to_string(i) + "], Entry=" + std::to_string(lEntryInfo[i].iEntry)
             + ", Qty=" + cCmm->arrayToString(lEntryInfo[i].iOdrQ, iLegN)
             + ", Hold=" + cCmm->arrayToString(lEntryInfo[i].iHold, iLegN));
     }
@@ -974,14 +974,14 @@ void OrderHandler::ShowOdrAndEntryStatus()
 
     // cutloss exit pool 
     if (eExitTp != ExitType::NormalExit)
-        DBG->LogPrint(0, "ExitPool, EntrySign=" + to_string(cExitPool.iEntrySign)
+        DBG->LogPrint(0, "ExitPool, EntrySign=" + std::to_string(cExitPool.iEntrySign)
             + ", Qty=" + cCmm->arrayToString(cExitPool.iExOdrQ, iLegN)
             + ", Hold=" + cCmm->arrayToString(cExitPool.iExFillQ, iLegN));
     DBG->LogPrint(0, "-----------------------------------------------------------------------------");
 }
 
 // get exchange index in the list
-int OrderHandler::GetExchangeIndex(const string& sExchange, vector<ExchangeStatus>& lExStatus)
+int OrderHandler::GetExchangeIndex(const std::string& sExchange, std::vector<ExchangeStatus>& lExStatus)
 {
     if (lExStatus.size() == 0) return -1;
     for (int i = 0; i < lExStatus.size(); i++)

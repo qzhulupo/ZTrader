@@ -131,8 +131,8 @@ bool OrderHandler::IsEntryPriceInQuoteRange(double dLegP, int iLegQty)
         else
             return false;                
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("IsEntryPriceInTradingRange() " + string(cE.what()));  }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("IsEntryPriceInTradingRange() " + std::string(cE.what()));  }
     return false;
 }
 
@@ -155,8 +155,8 @@ bool OrderHandler::IsExitPriceInQuoteRange(double dLegP, int iLegQty)
         else
             return false;               
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("IsEntryPriceInTradingRange() " + string(cE.what()));}
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("IsEntryPriceInTradingRange() " + std::string(cE.what()));}
     return false; 
 }
 
@@ -211,21 +211,21 @@ bool OrderHandler::IsSafeGuardCheckReasonable()
     // maximum position
     if (cSetting.iMaxSpdPosition < iMaxPosition)
     {
-        DBG->LogPrint(0, "IsSafeGuardCheckReasonable(): iMaxSpdPosition=" + to_string(cSetting.iMaxSpdPosition) + " is too tight");
+        DBG->LogPrint(0, "IsSafeGuardCheckReasonable(): iMaxSpdPosition=" + std::to_string(cSetting.iMaxSpdPosition) + " is too tight");
         return false;
     }
 
     // maximum order size
     if (cSetting.iMaxSpdOdrSize < iMaxPosition)
     {
-        DBG->LogPrint(0, "IsSafeGuardCheckReasonable(): iMaxSpdOdrSize=" + to_string(cSetting.iMaxSpdOdrSize) + " is too tight");
+        DBG->LogPrint(0, "IsSafeGuardCheckReasonable(): iMaxSpdOdrSize=" + std::to_string(cSetting.iMaxSpdOdrSize) + " is too tight");
         return false;
     }
 
     // maximum in cycle loss
     if (cSetting.dMaxTotalLoss < cSpdAlgo->GetEstimatedSafeGuardLimit(cSpread, iMaxPosition))
     {
-        DBG->LogPrint(0, "IsSafeGuardCheckReasonable(): dMaxInCycleLoss=" + to_string(cSetting.dMaxTotalLoss) + " is too tight");
+        DBG->LogPrint(0, "IsSafeGuardCheckReasonable(): dMaxInCycleLoss=" + std::to_string(cSetting.dMaxTotalLoss) + " is too tight");
         return false;
     }
     return true;
@@ -246,7 +246,7 @@ bool OrderHandler::IsPointValueValid()
         double dLegPV = cSpread.cLegs[i].dPointValue * cSpread.cLegs[i].iRatio / cSpread.cLegs[i].dMlt;
         if (abs(dSpdPV - dLegPV) * cSpread.dDeviation > 0.01)
         {
-            DBG->LogPrintErr("PointValue Check Failed: dSpdPV=" + to_string(dSpdPV) + ", LegId=" + to_string(i) + ", dLegPV=" + to_string(dLegPV));
+            DBG->LogPrintErr("PointValue Check Failed: dSpdPV=" + std::to_string(dSpdPV) + ", LegId=" + std::to_string(i) + ", dLegPV=" + std::to_string(dLegPV));
             return false;
         }
     }
@@ -284,7 +284,7 @@ bool OrderHandler::IsTherePositionToCancel()
 
     if ((iPEntry > 0) && (iNEntry < 0))
     {
-        DBG->LogPrint(0, "INFO: Position can be cancelled, iPEntry=" + to_string(iPEntry) + ", iNEntry=" + to_string(iNEntry));
+        DBG->LogPrint(0, "INFO: Position can be cancelled, iPEntry=" + std::to_string(iPEntry) + ", iNEntry=" + std::to_string(iNEntry));
         return true;
     }
     else

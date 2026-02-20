@@ -5,7 +5,7 @@
 //        ManualBBOExit, Pause, Registration, Resume, SavePosition, SetEntryShift, SetMA, SetMAAsIs, SetDftTradingTime, SetDftTradingTimeAck,
  //       SetTraderId, SpdFill, StartTrade, StopInit,  TimeOut, Focus, PCEvent, EntryNumUpdateEvent, Invalid };
 
-map<MessageTp, string> MapMessageTpToString = {  // unordered_map use hash table
+std::map<MessageTp, std::string> MapMessageTpToString = {  // unordered_map use hash table
     { MessageTp::AutoStart, "AutoStart" },
     { MessageTp::AutoStop, "AutoStop" },
     { MessageTp::Config, "Config" },
@@ -41,7 +41,7 @@ map<MessageTp, string> MapMessageTpToString = {  // unordered_map use hash table
     { MessageTp::Invalid, "Invalid" }
 };
 
-map<string, MessageTp> MapStringToMessageTp = {
+std::map<std::string, MessageTp> MapStringToMessageTp = {
     { "AutoStart", MessageTp::AutoStart },
     { "AutoStop", MessageTp::AutoStop },
     { "Config", MessageTp::Config },
@@ -78,11 +78,11 @@ map<string, MessageTp> MapStringToMessageTp = {
 };
 
 
-map<string, OdrHdlStat> MapOdrHdlStat = {
+std::map<std::string, OdrHdlStat> MapOdrHdlStat = {
     {"Init", OdrHdlStat::Init}, {"Loaded", OdrHdlStat::Loaded}, {"WorkInit", OdrHdlStat::WorkInit}, {"StopInit", OdrHdlStat::StopInit}, {"StopAll", OdrHdlStat::StopAll}  
     };
 
-map<string, string> MapMonth3T1 = {
+std::map<std::string, std::string> MapMonth3T1 = {
     {"Jan", "F"},   {"Feb", "G"},   {"Mar", "H"}, {"Apr", "J"},
     {"May", "K"},   {"Jun", "M"},   {"Jul", "N"}, {"Aug", "Q"},
     {"Sep", "U"},   {"Oct", "V"},   {"Nov", "X"}, {"Dec", "Z"} 
@@ -94,21 +94,21 @@ bool SpreadAlgo::ReadCfgFile(InitCfg& cCfg)
     
     try
     {
-        string sFilename = "/home/qzhu/ZTrader/cfg.txt";
-        ifstream file(sFilename); // Open the file
-        if (!file.is_open()) { cerr << "Error opening file: " << sFilename <<endl; return false; }
+        std::string sFilename = "/home/qzhu/ZTrader/cfg.txt";
+        std::ifstream file(sFilename); // Open the file
+        if (!file.is_open()) { std::cerr << "Error opening file: " << sFilename <<std::endl; return false; }
 
-        string line;
+        std::string line;
         while (getline(file, line)) 
         {        
             if (line.empty() || line[0] == '#') continue; // Skip comments and empty lines
-            stringstream ss(line);
-            string key, value;                
+            std::stringstream ss(line);
+            std::string key, value;                
             if (getline(ss, key, '=') && getline(ss, value)) // Split the line at '='
             {   
                 key.erase(key.find_last_not_of(" \n\r\t") + 1);// Trim whitespace from key and value
                 value.erase(0, value.find_first_not_of(" \n\r\t"));
-                cout << key << ": " << value << endl;
+                std::cout << key << ": " << value << std::endl;
 
                 if(key == "trustedconnection") cCfg.bTrustConnection = cCmm->stringToBool(value);
                 else if(key == "server") cCfg.sServer = value;
@@ -123,13 +123,13 @@ bool SpreadAlgo::ReadCfgFile(InitCfg& cCfg)
         return true;
     }
     catch(...)
-    { cout<<"Error:ReadCfgFile"<<endl; }
+    { std::cout<<"Error:ReadCfgFile"<<std::endl; }
     return false;
 };
 
-void SpreadAlgo::SetTradingTimerAsDefault(Setting& cSetInfo, const string& sSpdName)
+void SpreadAlgo::SetTradingTimerAsDefault(Setting& cSetInfo, const std::string& sSpdName)
 {
-    vector<string> lTmp;
+    std::vector<std::string> lTmp;
 
     // Convert it to local time
     time_t now = time(0);   
@@ -177,7 +177,7 @@ void SpreadAlgo::SetTradingTimerAsDefault(Setting& cSetInfo, const string& sSpdN
 void SpreadAlgo::SetInitMACalTimerAsDefault(Setting &cSetInfo)
 {
 
-    vector<string> sTmp;
+    std::vector<std::string> sTmp;
      // Convert it to local time
     time_t now = time(0);   
     tm* local_time = localtime(&now);   // automatically includes daylight change   

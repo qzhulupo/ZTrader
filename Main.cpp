@@ -16,7 +16,7 @@ class test
         for(int i=0; i<2; i++)
         {
             double d = ((double)Qty[i])/6;
-            cout<<d<<endl;
+            std::cout<<d<<std::endl;
         }            
     }
 
@@ -98,11 +98,11 @@ int main()
 
     ZTrader cZTrader;
     cZTrader.Init();
-    cout<<"ZTrader is started"<<endl;
+    std::cout<<"ZTrader is started"<<std::endl;
 
     while(true)
     {
-        this_thread::sleep_for(std::chrono::seconds(1));
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         cZTrader.OneSecondTimerToAll(); // heartbeat
 
     }

@@ -18,11 +18,11 @@ class OrderHandler
         //    Thread tOdrHandler;   // thread handling GUI update         
         //    UdpClient udpReporterClient = new UdpClient(); // UDP client (for report to console only)       
         //     UdpClient udpZTMReport = new UdpClient();
-        string sHostName;
-        string sHostIp;
+        std::string sHostName;
+        std::string sHostIp;
 
-        mutex oOdrHdlerLock;
-        string sStratSerialCode;      // serial code 
+        std::mutex oOdrHdlerLock;
+        std::string sStratSerialCode;      // serial code 
         int iOdrHdlPort = 0;
         int cRevUDPSocket;     
         int iLegN = 0;
@@ -38,16 +38,16 @@ class OrderHandler
         Setting cSetting;
 
         // pair list
-        vector<PairDef> lPairList;
+        std::vector<PairDef> lPairList;
 
         // orders
-        vector<SpdOdr> lInitSpdOdr;
-        vector<SpdOdr> lExitSpdOdr;
+        std::vector<SpdOdr> lInitSpdOdr;
+        std::vector<SpdOdr> lExitSpdOdr;
 
         // entry info and exit pool
         int iHoldNum[MAX_SPREAD_LEG];
-        vector<EntryInfo> lEntryInfo;
-        vector<ExitIndex> lExitIndex;
+        std::vector<EntryInfo> lEntryInfo;
+        std::vector<ExitIndex> lExitIndex;
         ExitPool cExitPool;
 
         // trade status
@@ -89,12 +89,12 @@ class OrderHandler
         int iIlliquidCounter = 0;
 
         // tempory storage for background service       
-        vector<FillObj> lFills;
-        vector<SpdFillObj> lSpdFills;
-        vector<CycleInfo> lCycleInfo;
-        vector<Statistics> lStatistics;
-        vector<PCEvent> lPCEvent;
-        vector<EntryNumUpdateEvent> lEntryNumUpdateEvent;
+        std::vector<FillObj> lFills;
+        std::vector<SpdFillObj> lSpdFills;
+        std::vector<CycleInfo> lCycleInfo;
+        std::vector<Statistics> lStatistics;
+        std::vector<PCEvent> lPCEvent;
+        std::vector<EntryNumUpdateEvent> lEntryNumUpdateEvent;
 
         // Threads and classes
         CMM cCmm[1];
@@ -111,13 +111,13 @@ class OrderHandler
         MsgBoxOdrAndCmd cMsgBoxOdrAndCmd;
         
         // public orderhandler
-        bool LoadNewSpread(const string& sSpdName, APIENV eEnv, int, APIHander *, DBGClass *, DBSQLHandler *);    
+        bool LoadNewSpread(const std::string& sSpdName, APIENV eEnv, int, APIHander *, DBGClass *, DBSQLHandler *);    
         void Init();                    
         void StartThread(int iSpdNo);        
         void OrderHandlerTermination();
        
         // BGService with mutex
-        inline void BGServiceMoveOutRcd(vector<FillObj>& lBFills, vector<SpdFillObj>& lBSpdFills, vector<CycleInfo>& lBCycleInfo, vector<Statistics>& lBStatistics, vector<PCEvent>& lBPCEvent, vector<EntryNumUpdateEvent>& lBEntryEvent)
+        inline void BGServiceMoveOutRcd(std::vector<FillObj>& lBFills, std::vector<SpdFillObj>& lBSpdFills, std::vector<CycleInfo>& lBCycleInfo, std::vector<Statistics>& lBStatistics, std::vector<PCEvent>& lBPCEvent, std::vector<EntryNumUpdateEvent>& lBEntryEvent)
         {
             if ((lFills.size() == 0) && (lSpdFills.size() == 0) && (lCycleInfo.size() == 0) && (lStatistics.size() == 0) && (lPCEvent.size() == 0) && (lEntryNumUpdateEvent.size() == 0))
             return;
@@ -130,7 +130,7 @@ class OrderHandler
             lBPCEvent.clear();
             lBEntryEvent.clear();
 
-            {lock_guard<mutex> lock(oOdrHdlerLock);
+            {std::lock_guard<std::mutex> lock(oOdrHdlerLock);
             if (lFills.size() > 0)
             {
             for (FillObj cFillObj : lFills)  // shallow copy of the class
@@ -176,7 +176,7 @@ class OrderHandler
         }
         inline bool BGServiceGetAndResetAutoPositionSaveFlag()
         {
-            {lock_guard<mutex> lock(oOdrHdlerLock);
+            {std::lock_guard<std::mutex> lock(oOdrHdlerLock);
 
                 if(eOdrHdlStat == OdrHdlStat::Init) return false;
                 if (true == bAutoPositionSaveFlag)
@@ -188,9 +188,9 @@ class OrderHandler
                     return false;
             }
         }
-        inline void BGServiceGetPositionInfo(Spread& cSpd, Setting& cSet, vector<EntryInfo>& lEInfo, OdrHdlPara& cOHPara)  
+        inline void BGServiceGetPositionInfo(Spread& cSpd, Setting& cSet, std::vector<EntryInfo>& lEInfo, OdrHdlPara& cOHPara)  
         {
-            {lock_guard<mutex> lock(oOdrHdlerLock);
+            {std::lock_guard<std::mutex> lock(oOdrHdlerLock);
             GetPositionInfo(cSpd, cSet,  lEInfo, cOHPara);
             }
         }         
@@ -215,7 +215,7 @@ class OrderHandler
         void PublicSetWarnEvent(WarnEvent eEvent);
         void PrintOrderStatus();
         void PrintHoldingAndOrderQtyCheck();        
-        void GetPositionInfo(Spread& cSpd, Setting& cSet, vector<EntryInfo>& lEInfo, OdrHdlPara& cOHPara);
+        void GetPositionInfo(Spread& cSpd, Setting& cSet, std::vector<EntryInfo>& lEInfo, OdrHdlPara& cOHPara);
         bool SavePosition(SaveTp eSaveTp);       
         void RetrievePosition(SaveTp eSaveTp);       
       
@@ -226,7 +226,7 @@ class OrderHandler
         // Misc
         int GetFirstPCNEntry();
         int GetFirstPCPEntry();
-        int GetExchangeIndex(const string& sExchange, vector<ExchangeStatus>& lExStatus);
+        int GetExchangeIndex(const std::string& sExchange, std::vector<ExchangeStatus>& lExStatus);
 
     private:
         void OdrHandleThreadRun(int);
@@ -274,21 +274,21 @@ class OrderHandler
         void APIOdrThreadRun();
         void HandlerPrcUpdate(MsgPrc& cMsgPrc);
         void APIOnOrderFillData(FillObj& cFillObj);
-        void APIOnOrderDeleted(const string& sSiteOrderKey, int delQty);
-        void APIOnOrderActionRejected(const string& sSiteOrderKey, const string& sRejAction, const string& sRejectMessage);
-        bool UpdateAnOrder_Price(const string& sSiteKey, const string& sOdrP, int iLeg);
-        string SendAnOrder(SpdOdr& cSpdOdr);
-        void DeleteAnOrder(const string& sSiteKey);
+        void APIOnOrderDeleted(const std::string& sSiteOrderKey, int delQty);
+        void APIOnOrderActionRejected(const std::string& sSiteOrderKey, const std::string& sRejAction, const std::string& sRejectMessage);
+        bool UpdateAnOrder_Price(const std::string& sSiteKey, const std::string& sOdrP, int iLeg);
+        std::string SendAnOrder(SpdOdr& cSpdOdr);
+        void DeleteAnOrder(const std::string& sSiteKey);
         void DeleteAllOrders();
 
      
         // communications
         void SndRegToConsoleAndMonitor();
-        void SndMsgToMonitor(const string&);      
-        string EncodeRegMsg();
+        void SndMsgToMonitor(const std::string&);      
+        std::string EncodeRegMsg();
         void SndSpdFillMsg(SpdFillObj&);
         void SndCloseMsg();
-        bool DecodeMsg(Msg& cMsg, string& sRcv);
+        bool DecodeMsg(Msg& cMsg, std::string& sRcv);
 
         // misc 
         void ResetEntryInfoList();
@@ -314,7 +314,7 @@ class OrderHandler
         int GetSumOfEntryPositionOnEntrySign(int iEntrySign, int iLegId);
         int GetEntrySignOnHolding();
         int GetEIdOnEntry(int iEntry);
-        int GetIdOfOrder(const string& sSitekey, OdrTp eOdrTp);
+        int GetIdOfOrder(const std::string& sSitekey, OdrTp eOdrTp);
         double GetDistance(double dDev);
         int GetValidEntryNum();
         double GetSpdQty(int iQty[]);
@@ -335,10 +335,10 @@ class OrderHandler
         void CalculateExpectedFillPrice(int iEId, OdrTp eOdrTp);
         int CalculateWLegOdrQ(int iEId, OdrTp eOdrTp);
         int CalculateHLegOdrQ(int iEId, int iLegId, OdrTp eOdrTp);
-        string CalculateLegPrcForBBOEixt(int iLegId, int iOdrQ);
-        string CalculateHedgeLegOdrPrc(int iLegId, int iNewOrderQty, PricingTp eTp);
-        string CalcualteInitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp);
-        string CalcualteExitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp);
+        std::string CalculateLegPrcForBBOEixt(int iLegId, int iOdrQ);
+        std::string CalculateHedgeLegOdrPrc(int iLegId, int iNewOrderQty, PricingTp eTp);
+        std::string CalcualteInitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp);
+        std::string CalcualteExitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp);
         double CalculateAvSpdFillPrice(double dPrc[]);
         void CalculateMAPrice();
         double CalculatePotentailPL();
@@ -373,8 +373,8 @@ class OrderHandler
         void DailyPriceLimitCheck();
         void IlliquidCheck();
         bool FillSignCheck(FillObj& cFillObj);
-        void StopAllTrading(const string& sDespString, bool bSetEvent);
-        void StopInitOrder(const string& sDespString);
+        void StopAllTrading(const std::string& sDespString, bool bSetEvent);
+        void StopInitOrder(const std::string& sDespString);
 
 
 };

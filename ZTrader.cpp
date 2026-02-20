@@ -16,21 +16,21 @@ void ZTrader::Init()
         this->PriceUpdateHandler(cP);
     });
 
-    cAPIHandler->RegisterOrderReportHandler([this](const string& sSpdName, OdrRpt& cR){
+    cAPIHandler->RegisterOrderReportHandler([this](const std::string& sSpdName, OdrRpt& cR){
         this->OdrReportHandler(sSpdName, cR);
     });
 
-    cAPIHandler->RegisterFillHandler([this](const string& sSpdName, FillObj& cF){
+    cAPIHandler->RegisterFillHandler([this](const std::string& sSpdName, FillObj& cF){
         this->FillHandler(sSpdName, cF);
     });
 
     // get all of the spreads
-    vector<Spread> lSpd;
+    std::vector<Spread> lSpd;
     
     if(false == cDBSQLHandler->RetrieveAllLocalSpdPara(lSpd))
     {DBG->LogPrintErr("Fail to get local spread list."); return;}
 
-    DBG->LogPrint(0, "INFO: Start Spread with Count=" + to_string(lSpd.size()));
+    DBG->LogPrint(0, "INFO: Start Spread with Count=" + std::to_string(lSpd.size()));
 
     for(Spread cSpd : lSpd)
         DBG->LogPrintSpreadSpec(cSpd);
@@ -39,29 +39,29 @@ void ZTrader::Init()
 
 }
 
-void ZTrader::StartSpread(vector<Spread>& lSpd)
+void ZTrader::StartSpread(std::vector<Spread>& lSpd)
 {
     // if (eApienv == APIENV::Unknown)
     //{ DBG->LogPrintErr("Api is not connnected."); return; }
 
-    DBG->LogPrint(0, "INFO: Start Spread with Count=" + to_string(lSpd.size()));
+    DBG->LogPrint(0, "INFO: Start Spread with Count=" + std::to_string(lSpd.size()));
 
     for (int i = 0; i < lSpd.size(); i++)
     {
         if (lSpd[i].iMaxEntry <= 0)
         {
-            DBG->LogPrintErr("Fail to Start spread, iMaxEntry=" + to_string(lSpd[i].iMaxEntry) + ", SpreadName=" + lSpd[i].sSpdName);
+            DBG->LogPrintErr("Fail to Start spread, iMaxEntry=" + std::to_string(lSpd[i].iMaxEntry) + ", SpreadName=" + lSpd[i].sSpdName);
             continue;
         }    
         else
             DBG->LogPrint(0, "Start Spread with name=" + lSpd[i].sSpdName);     
 
-        cout<<"to generate LTrader "<<  lSpd[i].sSpdName <<endl;  
+        std::cout<<"to generate LTrader "<<  lSpd[i].sSpdName <<std::endl;  
              
         LTrader * pLTrader = new LTrader(lSpd[i].sSpdName, i, eApienv, cAPIHandler, cCfg);    
-        cout<<"new LTrader is generated "<<  lSpd[i].sSpdName <<endl;        
+        std::cout<<"new LTrader is generated "<<  lSpd[i].sSpdName <<std::endl;        
         
-        {lock_guard<mutex> lock(oLTLock);
+        {std::lock_guard<std::mutex> lock(oLTLock);
             lLTrader.push_back(pLTrader);
             lSpdRcd.push_back(lSpd[i]); // add it into Rcd    
             hashLTrader[lSpd[i].sSpdName] = lSpdRcd.size() - 1;
@@ -74,15 +74,15 @@ void ZTrader::StartSpread(vector<Spread>& lSpd)
 
 void ZTrader::PriceUpdateHandler(const Product& cPd)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
             lLTrader[i]->cOrderHandler.cMsgBoxPrc.SetPrcUpdate(cPd);
     }
 }
 
-void ZTrader::OdrReportHandler(const string& sSpdName, OdrRpt& cOdrRpt)
+void ZTrader::OdrReportHandler(const std::string& sSpdName, OdrRpt& cOdrRpt)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
             int iThisSpdId = (int)hashLTrader[sSpdName];
             if ((iThisSpdId < 0) || (iThisSpdId >= lLTrader.size()))
             { DBG->LogPrintErr("HashTable: can not find " + sSpdName); return; }
@@ -97,9 +97,9 @@ void ZTrader::OdrReportHandler(const string& sSpdName, OdrRpt& cOdrRpt)
         }              
 }
 
-void ZTrader::FillHandler(const string& sSpdName, FillObj& cFillObj)
+void ZTrader::FillHandler(const std::string& sSpdName, FillObj& cFillObj)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         int i = (int)hashLTrader[sSpdName];
         if ((i < 0) || (i >= lLTrader.size()))
         {
@@ -116,7 +116,7 @@ void ZTrader::FillHandler(const string& sSpdName, FillObj& cFillObj)
 
 void ZTrader::OneSecondTimerToAll()
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             lLTrader[i]->cOrderHandler.cMsgBoxOdrAndCmd.SetMsg(MessageTp::TimeOut);
@@ -124,12 +124,12 @@ void ZTrader::OneSecondTimerToAll()
     }
 }
 
-void ZTrader::RemoveSpdForm(const string& sSpdName)
+void ZTrader::RemoveSpdForm(const std::string& sSpdName)
 {
     try
     {
         int iId = -1;
-        {lock_guard<mutex> lock(oLTLock);
+        {std::lock_guard<std::mutex> lock(oLTLock);
         iId = GetLTIdFromSpdName(sSpdName);
         if ((iId >= 0) && (iId < lLTrader.size()))
         {
@@ -140,27 +140,27 @@ void ZTrader::RemoveSpdForm(const string& sSpdName)
             hashLTrader.erase(sSpdName);                    
         }
         }           
-        DBG->LogPrint(0, "FormDeleted, sSpdName=" + sSpdName + ", lLTrader.size()=" + to_string(lLTrader.size()));
+        DBG->LogPrint(0, "FormDeleted, sSpdName=" + sSpdName + ", lLTrader.size()=" + std::to_string(lLTrader.size()));
     }
-    catch (exception& cE)
+    catch (std::exception& cE)
     {
-        DBG->LogPrintErr("RemoveSpdForm():" + string(cE.what()));
+        DBG->LogPrintErr("RemoveSpdForm():" + std::string(cE.what()));
     }
 }
 
 
 void ZTrader::SaveAllPositions()
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             lLTrader[i]->cOrderHandler.cMsgBoxOdrAndCmd.SetMsg(MessageTp::SavePosition);
         }
     }
 }
-void ZTrader::SavePositionsForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::SavePositionsForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -170,16 +170,16 @@ void ZTrader::SavePositionsForSelectedSpd( vector<string>& lSpdName)
 }
 void ZTrader::LoadAllPositions()
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             lLTrader[i]->cOrderHandler.cMsgBoxOdrAndCmd.SetMsg(MessageTp::LoadPosition);
         }
     }
 }
-void ZTrader::LoadPositionsForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::LoadPositionsForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -187,9 +187,9 @@ void ZTrader::LoadPositionsForSelectedSpd( vector<string>& lSpdName)
         }
     }
 }
-void ZTrader::LoadAutoSavePositionsForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::LoadAutoSavePositionsForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -199,7 +199,7 @@ void ZTrader::LoadAutoSavePositionsForSelectedSpd( vector<string>& lSpdName)
 }
 void ZTrader::ClosedAllForms()
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         cAPIHandler->DeleteAllOrders();
         for (int i = 0; i < lLTrader.size(); i++)
         {
@@ -207,9 +207,9 @@ void ZTrader::ClosedAllForms()
         }
     }
 }
-void ZTrader::ClosedAllFormsForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::ClosedAllFormsForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -217,9 +217,9 @@ void ZTrader::ClosedAllFormsForSelectedSpd( vector<string>& lSpdName)
         }
     }
 }
-void ZTrader::SetMAAsIsForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::SetMAAsIsForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -227,9 +227,9 @@ void ZTrader::SetMAAsIsForSelectedSpd( vector<string>& lSpdName)
         }
     }
 }
-void ZTrader::StartTradeForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::StartTradeForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -237,9 +237,9 @@ void ZTrader::StartTradeForSelectedSpd( vector<string>& lSpdName)
         }
     }
 }
-void ZTrader::StopInitForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::StopInitForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -249,15 +249,15 @@ void ZTrader::StopInitForSelectedSpd( vector<string>& lSpdName)
 }
 void ZTrader::PauseAll()
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
             lLTrader[i]->cOrderHandler.cMsgBoxOdrAndCmd.SetMsg(MessageTp::Pause);
     }
     cAPIHandler->DeleteAllOrders();
 }
-void ZTrader::PauseForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::PauseForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -265,9 +265,9 @@ void ZTrader::PauseForSelectedSpd( vector<string>& lSpdName)
         }
     }
 }
-void ZTrader::ResumeForSelectedSpd( vector<string>& lSpdName)
+void ZTrader::ResumeForSelectedSpd( std::vector<std::string>& lSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lLTrader.size(); i++)
         {
             if (IsSpdNameInList(lSpdRcd[i].sSpdName, lSpdName))
@@ -276,9 +276,9 @@ void ZTrader::ResumeForSelectedSpd( vector<string>& lSpdName)
     }
 }   
 
-int ZTrader::GetLTIdFromSpdName(const string& sSpdName)
+int ZTrader::GetLTIdFromSpdName(const std::string& sSpdName)
 {
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lSpdRcd.size(); i++)
         {
             if (lSpdRcd[i].sSpdName ==sSpdName)
@@ -288,25 +288,25 @@ int ZTrader::GetLTIdFromSpdName(const string& sSpdName)
     return -1;
 }  
 
-void ZTrader::GetLocalSpdList( vector<string>& lName)
+void ZTrader::GetLocalSpdList( std::vector<std::string>& lName)
 {
     lName.clear();
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (int i = 0; i < lSpdRcd.size(); i++)
             lName.push_back(lSpdRcd[i].sSpdName);
     }
 }
-bool ZTrader::IsSpdNameInList(const string& sSpdName,  vector<string>& lSpdNameList)
+bool ZTrader::IsSpdNameInList(const std::string& sSpdName,  std::vector<std::string>& lSpdNameList)
 {
     for (int i = 0; i < lSpdNameList.size(); i++)
         if (lSpdNameList[i]==sSpdName)
             return true;
     return false;
 }
-void ZTrader::GetSpdRcdList( vector<Spread>& lSR)
+void ZTrader::GetSpdRcdList( std::vector<Spread>& lSR)
 {
     lSR.clear();
-    {lock_guard<mutex> lock(oLTLock);
+    {std::lock_guard<std::mutex> lock(oLTLock);
         for (Spread cRcd : lSpdRcd)
             lSR.push_back(cRcd);
     }

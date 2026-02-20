@@ -1,13 +1,13 @@
 #include "LTrader.h"
 
 
-LTrader::LTrader(const string& sSpdName, int iSpdNo, APIENV eEnv, APIHander * pAPIHander, InitCfg& cCfg)
+LTrader::LTrader(const std::string& sSpdName, int iSpdNo, APIENV eEnv, APIHander * pAPIHander, InitCfg& cCfg)
 { 
     try
     {
-        cout<<"Start LTrader:"<<sSpdName<<endl;
+        std::cout<<"Start LTrader:"<<sSpdName<<std::endl;
         if (sSpdName == INVALID_STR)  
-        {cout<<"LTrader(): Invalid spread name"<<endl; return; }  
+        {std::cout<<"LTrader(): Invalid spread name"<<std::endl; return; }  
 
         DBG->Init(sSpdName, cCfg);      
         cDBSQLHandler->Init(DBG, cCfg); 
@@ -21,9 +21,9 @@ LTrader::LTrader(const string& sSpdName, int iSpdNo, APIENV eEnv, APIHander * pA
         cBGServiceHandler->StartThread();          // background service thread   
         
 
-        cout<<"Spread: "<<sSpdName<<" is started with No="<<iSpdNo<<endl;
+        std::cout<<"Spread: "<<sSpdName<<" is started with No="<<iSpdNo<<std::endl;
     }
-    catch(const exception& e)
-    { cerr << e.what() << '\n';  }    
+    catch(const std::exception& e)
+    { std::cerr << e.what() << '\n';  }    
    
 }

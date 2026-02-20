@@ -16,7 +16,7 @@ class LTrader
     public:
         OrderHandler cOrderHandler;
         inline LTrader(){};
-        LTrader(const string& sSpdName, int iSpdNo, APIENV eEnv, APIHander * pAPIHander, InitCfg& cCfg);
+        LTrader(const std::string& sSpdName, int iSpdNo, APIENV eEnv, APIHander * pAPIHander, InitCfg& cCfg);
         inline ~LTrader()
         {           
            TerminateLTrader();

@@ -51,12 +51,12 @@ class InitCfg
 {
     public:
         bool bTrustConnection;
-        string sServer;
+        std::string sServer;
         int iPort;
-        string sUserId;
-        string sPassword;
-        string sLogPath = "C:";  // C: or D:
-        string sHostIP = INVALID_STR;
+        std::string sUserId;
+        std::string sPassword;
+        std::string sLogPath = "C:";  // C: or D:
+        std::string sHostIP = INVALID_STR;
 };
  
 class ExchangeCloseTime // the exchange close time
@@ -96,10 +96,10 @@ class SpreadLeg
 {
     public:
         // paramters of the spreadLeg provided by user and exchange
-        string sProduct;
-        string sProductType;
-        string sExchange;
-        string sContract;        
+        std::string sProduct;
+        std::string sProductType;
+        std::string sExchange;
+        std::string sContract;        
 
         int iRatio;
         double dMlt;        
@@ -107,7 +107,7 @@ class SpreadLeg
         int iEntryQD;
         int iExitQD;
         int iEntryRange;
-        string sTTAccount;         // TT ACOUNT
+        std::string sTTAccount;         // TT ACOUNT
         double dVolMult;         // the volumn multiplier to check the hedge leg      
         double dCost;            // cost for trading a spread
         int iMMThr;              // Mid-Market Thr: if the Bid/Ask distance is larger than this Threshold, then use mid-market price instead of the weighted average to calculate the theoretical price.
@@ -292,7 +292,7 @@ class SpreadLeg
             return true;
         }
 
-        inline string GetRoundPrice(RoundPrcTp eTp, double dPrice)
+        inline std::string GetRoundPrice(RoundPrcTp eTp, double dPrice)
         {
             // check the round 
             if ((dTickSize <= 0) || (iBidQ == 0) || (iAskQ == 0)) return INVALID_STR;
@@ -365,10 +365,10 @@ class SpreadLeg
 class Spread  // data structure for spread
 {
     public:
-        string sSpdName;
+        std::string sSpdName;
         int iSpdNo;        // Spread No, port will be assigned based on the spread No.
-        string sDefaultTraderId = "";
-        string sAccount = "";
+        std::string sDefaultTraderId = "";
+        std::string sAccount = "";
 
         // parameters for the specific trade strategy, provided by user                               
         double dWinSize;           // Window size for moving average counted in minute    
@@ -390,7 +390,7 @@ class Spread  // data structure for spread
        
         //live parameters 
         // current price and bid 
-        string sTraderId;   // 
+        std::string sTraderId;   // 
         double dAskP;       
         double dBidP;       
         double dSpdP;                 // current Spd Price                
@@ -434,15 +434,15 @@ class Spread  // data structure for spread
         bool bSelected = false;        
         time_t cLastTradeingDay = 0;
         time_t cUpdateTime = 0; 
-        string sSpdTbName = INVALID_STR;
-        string sExchange = "SIM";       
-        string sHostName = INVALID_STR;
+        std::string sSpdTbName = INVALID_STR;
+        std::string sExchange = "SIM";       
+        std::string sHostName = INVALID_STR;
         int iLegN = 2;
         int iLastMaxEntry = 0;        
         double dLegMA[MAX_SPREAD_LEG];
 
         // spread legs                    
-        vector<SpreadLeg> cLegs;            // spreadLeg here is struct instead of the a class   
+        std::vector<SpreadLeg> cLegs;            // spreadLeg here is struct instead of the a class   
 
     inline Spread()
     {            
@@ -576,12 +576,12 @@ class Setting
 {
     public:
         // Timers:: Both online and database setting
-        string sAutoStartWeekdayDft;
-        string sAutoStartSundayDft;
-        string sAutoStopWeekdayDft;
-        string sAutoStopSundayDft;
-        string sInitMACalWeedayDft;
-        string sInitMACalSundayDft;
+        std::string sAutoStartWeekdayDft;
+        std::string sAutoStartSundayDft;
+        std::string sAutoStopWeekdayDft;
+        std::string sAutoStopSundayDft;
+        std::string sInitMACalWeedayDft;
+        std::string sInitMACalSundayDft;
 
         // Timers:: only one line setting
         bool bAutoStartEnabled = false;
@@ -600,7 +600,7 @@ class Setting
 
         // communication
         bool bCommEnabled;        
-        string sZTMIpAddr;
+        std::string sZTMIpAddr;
         int iZTMPort;
 
         // safeguard::manual position check
@@ -614,7 +614,7 @@ class Setting
         time_t cSettleTime;        
 
         // MA schedule after stop init
-        vector<MASchedule> lMASch_StopInit;
+        std::vector<MASchedule> lMASch_StopInit;
 
         CMM cCmm[1];    
 
@@ -677,10 +677,10 @@ class ZTCSetting // ZTCSetting
 {
     // HostName
     public:
-    string sHostName;
+    std::string sHostName;
     double dRatioDiffThr, dCorrThr, dScoreThr;
     int iZTraderLocationX, iZTraderLocationY;
-    string sAppKeyZTrader;
+    std::string sAppKeyZTrader;
     ExchangeType eExchangeType;
 
     inline ZTCSetting()
@@ -708,16 +708,16 @@ class SpdOdr
     public:
         OdrTp eOdrTp;
         OdrStat eState;               // the state of the spread order  
-        string sContract;             // contract
+        std::string sContract;             // contract
         int iEntry;                   // the working entry
         int iLegId;                   // the leg id for the order        
 
         // legs             
-        string sPrice;
+        std::string sPrice;
         int iOdrQ;                  // the target order number        
         int iFillQ;                 // the number of filled orders 
         int iDelQ;               // fillQty + reservedQty        
-        string sSiteKey;         // the most recent site key received for the order             
+        std::string sSiteKey;         // the most recent site key received for the order             
 
         // price update 
         double dOdrPlaceTime;    
@@ -730,7 +730,7 @@ class SpdOdr
         int iDelCounter;
         double dDelConfirmTime;       // the time that delete confirm is received.       
 
-        inline SpdOdr(OdrTp eTp, string sC)
+        inline SpdOdr(OdrTp eTp, std::string sC)
         {
             eOdrTp = eTp;
             sContract = sC;
@@ -765,7 +765,7 @@ class SpdOdr
 class PCEvent // PC Event
 {
     public:
-        string sSpdName;
+        std::string sSpdName;
         time_t cRcdTime;
         double dNShift;
         double dPShift;
@@ -947,17 +947,17 @@ class ExitPool
 class EntryNumUpdateEvent
 {
     public:
-    string sSpdName;
-    string sExchange;
+    std::string sSpdName;
+    std::string sExchange;
     time_t cRcdTime;
 
     int iEntryNum = INVALID_INT;
     int iMaxEntry;
     int iPerEntryQty;
     int iPotentialSize;
-    string sResidualSize;
+    std::string sResidualSize;
 
-    string sHold;
+    std::string sHold;
     double dRiskLimit;
     double dLossFromPeak;
     double dPotentialPL;
@@ -966,12 +966,12 @@ class EntryNumUpdateEvent
 class ExchangeStatus // excahgne status
 {
     public:
-    string sExchange;
+    std::string sExchange;
     bool bPrcServerUp = false;
     bool bFillServerUp = false;
     bool bOdrServerUp = false;
 
-    inline ExchangeStatus(string sExName){sExchange = sExName;}
+    inline ExchangeStatus(std::string sExName){sExchange = sExName;}
     inline bool operator<(const ExchangeStatus& other) const { 
         return sExchange < other.sExchange;}// Sort by iPairId  
 };
@@ -981,7 +981,7 @@ class FillObj
 {   
     public:
     time_t cFillTime;
-    string sSpreadName,sContract,sProduct,sAccount,sExchange, sOrderNo, sSiteKey, sSerialCode;
+    std::string sSpreadName,sContract,sProduct,sAccount,sExchange, sOrderNo, sSiteKey, sSerialCode;
     double dPrice;
     int iFilledQty, iWLeg, iLegId, iEntry;
     OdrTp eOdrTp;          // Nature of order InitOdr/ExitOdr/SpecOdr   
@@ -1026,7 +1026,7 @@ class OdrRpt
 {
     public:
     OdrStatusTp eOdrStatusTp;
-    string sSiteKey, sInfo, sAction;
+    std::string sSiteKey, sInfo, sAction;
     int iQty;
 
     inline void Clone(OdrRpt& pInfo)
@@ -1043,13 +1043,13 @@ class OdrRpt
 class SpdFillObj
 {
     public:
-        string sSerialCode;    // the serial number of the stratform
+        std::string sSerialCode;    // the serial number of the stratform
         time_t cTime;        // filled time
-        string sSpdName;
+        std::string sSpdName;
         double dQty;
         double dAvSpdPrice;    // real price 
         double dExpectSpdPrc;  // expected Spd price
-        string sExchange;      // exchange
+        std::string sExchange;      // exchange
         int iEntry;            // the entry of the order
         OdrTp eOdrTp;          // order type    
 
@@ -1080,12 +1080,12 @@ class CycleInfo
 {
     public:
         // database parameters      
-        string sSpdName;
+        std::string sSpdName;
         time_t cStartTime;
         time_t cEndTime;
         int iCycleNo;
-        string sAccount;
-        string sExchange;
+        std::string sAccount;
+        std::string sExchange;
 
         // PL and slippage       
         double dRealPL;
@@ -1132,23 +1132,23 @@ class CycleInfo
 class Msg
 {
     public:
-        string sSoftwareName;
+        std::string sSoftwareName;
         MessageTp eMsgTp;
-        string sSpdName;
-        string sHostName;
-        string sIpAddr;
+        std::string sSpdName;
+        std::string sHostName;
+        std::string sIpAddr;
         int iPort;
         bool bResult;          
 
         // registration
-        string sExchange, sVersion, sTraderId;
+        std::string sExchange, sVersion, sTraderId;
         time_t cRegTime; 
         int iLegN;
         int iMaxE;                    // configuration
         double dWinSize, dDev, dRiskLimit;            // configuration       
         int iTradeSize;
         int iHoldNum[MAX_SPREAD_LEG];
-        string sProduct[MAX_SPREAD_LEG];
+        std::string sProduct[MAX_SPREAD_LEG];
         int iRatio[MAX_SPREAD_LEG];
         double dLegMA[MAX_SPREAD_LEG];
         double dCycleOpenPL, dCycleClosedPL, dClosedPL, dTodayPL;
@@ -1157,13 +1157,13 @@ class Msg
         bool bILLiquidFlag, bPauseFlag;
         int iRegInterval;
         WarnEvent eWarnEvent;
-        string sDesp;
+        std::string sDesp;
         double dPEntryShift, dNEntryShift;
         double dCLWinSize;
 
         // timeout
         TimerTp eTimerTp;
-        string sTimerMsg;
+        std::string sTimerMsg;
 
         // spread fill        
         time_t cSpdFillTime;
@@ -1174,7 +1174,7 @@ class Msg
         // fill
         time_t cFillTime;
         double dFillQty, dFillPrc;
-        string sFillProduct, sFillContract, sFillSiteKey, sFillOdrNo;
+        std::string sFillProduct, sFillContract, sFillSiteKey, sFillOdrNo;
 
         // cycle information      
         time_t cCycleStartTime, cCycleEndTime;
@@ -1206,17 +1206,17 @@ class APIMsg
     // PriceUpdate
     public:
     APIMsgTp eMsgTp;
-    string sName;
+    std::string sName;
     double dBidP, dAskP, dLastP;
     int iBidQ, iAskQ;
 
     // order
-    string sLocalKey;   // simluar to sitekey
+    std::string sLocalKey;   // simluar to sitekey
     double dOdrP;
     int iOdrQ;
     int iFilledQ;
     int iDelQ;
-    string sOdrNo;
+    std::string sOdrNo;
 
     void Init()
     {
@@ -1243,7 +1243,7 @@ class TimerDef
         time_t cEndTime = time(0);
         int iDestinationPort = 0;
         TimerTp eTimerTp = TimerTp::Invalid;
-        string sMsg = "";
+        std::string sMsg = "";
       
         inline TimerDef()
         {
@@ -1274,7 +1274,7 @@ class MsgPrc
 class Product 
 {
     public: // API reldated setting
-    string sProduct, sProductType, sExchange, sContract, sName;
+    std::string sProduct, sProductType, sExchange, sContract, sName;
     bool bPrcValid, bServerUp = false;
     double dSettleP = 0, dTTTickSize = 0, dTTPointValue = 0, dTTPVMult = 1;
     int iPrcUpdateNum = 0; // Statistics  
@@ -1298,10 +1298,10 @@ class Product
 class OrderRcd
 {
     public:
-    string sSiteKey, sSpdName;
+    std::string sSiteKey, sSpdName;
     OdrTp eOdrNt;
     int iWLeg, iLegId, iQty, iFillOrDelQty, iEntry;
-    string sOdrP, sTTAccount,sContract, sExchange, sTag50;
+    std::string sOdrP, sTTAccount, sContract, sExchange, sTag50;
     RTStatus eOdrStatus = RTStatus::Unknown;
  
     inline OrderRcd() { eOdrStatus = RTStatus::Unknown; }
@@ -1318,7 +1318,7 @@ class OrderRcd
 class Statistics
 {
     public:
-    string sSpdName, sProduct;
+    std::string sSpdName, sProduct;
     time_t cRcdDate;
     int iWLeg, iHedgeNum = 0;
     double dAvHedgeDuration = 0;
@@ -1331,7 +1331,7 @@ class Statistics
 class TraderInfo
 {
     public:
-    string sTraderId, sExcutionName, sPlatForm, sProject;
+    std::string sTraderId, sExcutionName, sPlatForm, sProject;
     time_t cStartTime, cEndTime;
 };
 
@@ -1339,29 +1339,29 @@ class TraderInfo
 class ProductPrice
 {
     public:
-    string sName;
+    std::string sName;
     double dBidP, dAskP, dLastP;
     int iBidQ, iAskQ;        
 };
 
 class AutoResetEvent {
 private:
-    mutex mtxAutoReset;
-    condition_variable cv;
+    std::mutex mtxAutoReset;
+    std::condition_variable cv;
     bool flag;
 
 public:    
     AutoResetEvent(bool initial = false) : flag(initial) {}
 
     void WaitOne() {
-        unique_lock<mutex> lock(mtxAutoReset);
+        std::unique_lock<std::mutex> lock(mtxAutoReset);
         //while (!flag) { cv.wait(lock); }   // using while to avoid wrongfully wakeup.
         cv.wait(lock, [this] { return flag; });  // check the condition within the wait call
         flag = false;  // Auto-reset the event after a thread is released
     }
 
     void Set() {
-        unique_lock<std::mutex> lock(mtxAutoReset);
+        std::unique_lock<std::mutex> lock(mtxAutoReset);
         flag = true;
         cv.notify_one();  // Wake up one waiting thread
     }
@@ -1370,10 +1370,10 @@ public:
 class MsgBoxPrc
 {    
     private:               
-        mutex mtx;
+        std::mutex mtx;
         
         int iLegN;
-        string sLegContract[MAX_SPREAD_LEG];
+        std::string sLegContract[MAX_SPREAD_LEG];
         double dSettlement[MAX_SPREAD_LEG];
         double dTickSize[MAX_SPREAD_LEG];
         double dPointValue[MAX_SPREAD_LEG];
@@ -1385,20 +1385,31 @@ class MsgBoxPrc
         int iAskQ[MAX_SPREAD_LEG];
     
     public: 
-        AutoResetEvent * pEventPrc = new AutoResetEvent(true);        
+        //AutoResetEvent * pEventPrc= new AutoResetEvent(true);   
+        AutoResetEvent cEventPrc = AutoResetEvent(false);   // 2026
         inline void Init(Spread& cSpd)
         {
-            {std::lock_guard<std::mutex> lock(mtx);
+            std::lock_guard<std::mutex> lock(mtx);
             for (int i = 0; i < cSpd.cLegs.size(); i++)
                 sLegContract[i] = cSpd.cLegs[i].sContract;
 
-            iLegN = cSpd.cLegs.size();
-            }
+            iLegN = cSpd.cLegs.size();  
+            for (int i = 0; i < MAX_SPREAD_LEG; i++)
+            {
+                bLegPrcValid[i] = false;
+                dSettlement[i] = 0;
+                dTickSize[i] = 0;
+                dPointValue[i] = 0;
+                dBidP[i] = 0;
+                iBidQ[i] = 0;
+                dAskP[i] = 0;
+                iAskQ[i] = 0;
+            }          
         }
 
         inline void SetPrcUpdate(const Product & cPd)
         {          
-            {lock_guard<mutex> lock(mtx);
+            std::lock_guard<std::mutex> lock(mtx);
             for (int i = 0; i < iLegN; i++)
             {
                 if (0 == cPd.sContract.compare(sLegContract[i]))
@@ -1413,16 +1424,15 @@ class MsgBoxPrc
                     dAskP[i] = cPd.dAskP;
                     iAskQ[i] = cPd.iAskQ;                     
                     
-                    pEventPrc->Set();  
+                    cEventPrc.Set();  
                     return;
-                }
-            }
+                }            
             }
         }
 
         inline void GetPrcUpdate(MsgPrc& cMsgPrc)
         {
-            {lock_guard<mutex> lock(mtx);
+            std::lock_guard<std::mutex> lock(mtx);
             for (int i = 0; i < iLegN; i++)
             {
                 cMsgPrc.bLegPrcValid[i] = bLegPrcValid[i];
@@ -1437,8 +1447,7 @@ class MsgBoxPrc
                     cMsgPrc.dAPIAskP[i] = dAskP[i];
                     cMsgPrc.iAPIAskQ[i] = iAskQ[i];                    
                     bLegPrcValid[i] = false;                
-                }
-            }               
+                }                           
             }
         }
 };
@@ -1446,11 +1455,11 @@ class MsgBoxPrc
 class MsgBoxOdrAndCmd
 {   
     private:  
-        mutex oMsgBoxLock;         
-        string sSpdName = ""; 
-        vector<FillObj> lFill;
-        vector<OdrRpt> lOdrRpt;
-        vector<MessageTp> lMsg;
+        std::mutex oMsgBoxLock;         
+        std::string sSpdName = ""; 
+        std::vector<FillObj> lFill;
+        std::vector<OdrRpt> lOdrRpt;
+        std::vector<MessageTp> lMsg;
 
         void transferVector(std::vector<FillObj>& from, std::vector<FillObj>& to) {   // move from one vector to the other, can clear the old one.
             to = std::move(from);  // Transfer the ownership
@@ -1466,33 +1475,33 @@ class MsgBoxOdrAndCmd
         }
 
     public:
-        AutoResetEvent eEventOdr = new AutoResetEvent(true);
+        AutoResetEvent cEventOdr{false};
 
         inline MsgBoxOdrAndCmd()
         {}
 
-        inline void Init(const string& sName)
+        inline void Init(const std::string& sName)
         {           
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                sSpdName = sName;
             }
         }
 
-        inline string GetSpdName()
+        inline std::string GetSpdName()
         {            
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                 return sSpdName;
             }
         }
 
-        inline bool SetFill(FillObj& cFill, const string& sName)
+        inline bool SetFill(FillObj& cFill, const std::string& sName)
         {          
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                 if (sName == sSpdName)
                 {                             
                     lFill.push_back(cFill);   // a new copy is made to add cF into the vector
                     //cout<<"Set Fill Qty="<<cFill.iFilledQty<<", SpaName="<<cFill.sSpreadName<<", Contract="<<cFill.sContract<<endl;
-                    eEventOdr.Set();
+                    cEventOdr.Set();
                     return true;
                 }
                 else
@@ -1500,9 +1509,9 @@ class MsgBoxOdrAndCmd
             }
         }
 
-        inline void GetFill(vector<FillObj>& lF)
+        inline void GetFill(std::vector<FillObj>& lF)
         {          
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                 lF.clear();
                 for(FillObj cO : lFill)
                 {
@@ -1512,13 +1521,13 @@ class MsgBoxOdrAndCmd
             }
         }
 
-        inline bool SetRpt(OdrRpt & cOdrRpt, const string& sName)
+        inline bool SetRpt(OdrRpt & cOdrRpt, const std::string& sName)
         {            
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                 if (sName == sSpdName)
                 {                               
                     lOdrRpt.push_back(cOdrRpt);
-                    eEventOdr.Set();
+                    cEventOdr.Set();
                     return true;
                 }
                 else
@@ -1526,9 +1535,9 @@ class MsgBoxOdrAndCmd
             }
         }
 
-        inline void GetRpt(vector<OdrRpt>& lRpt)
+        inline void GetRpt(std::vector<OdrRpt>& lRpt)
         {          
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                 lRpt.clear();
                 for(OdrRpt cO : lOdrRpt)
                 {
@@ -1540,15 +1549,15 @@ class MsgBoxOdrAndCmd
 
         inline void SetMsg(MessageTp eMsgTp)
         {           
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                 lMsg.push_back(eMsgTp);
-                eEventOdr.Set();
+                cEventOdr.Set();
             }
         }
 
-        inline void GetMsgs(vector<MessageTp> & lM)
+        inline void GetMsgs(std::vector<MessageTp> & lM)
         {            
-            {lock_guard<mutex> lock(oMsgBoxLock);
+            {std::lock_guard<std::mutex> lock(oMsgBoxLock);
                 lM.clear();
                 for(MessageTp cMsg : lMsg)
                 {
@@ -1563,7 +1572,7 @@ class MsgBoxOdrAndCmd
 class OdrHdlPara
 {
     public:
-        string sStratSerialCode = "";      // serial code
+        std::string sStratSerialCode = "";      // serial code
         int iOdrHdlPort = 0;
         int iLegN = 0;
         time_t cTodaySettleTime;       
@@ -1601,13 +1610,13 @@ class CTraderGuiData
 {
     public:
     APIENV eApiEnv = APIENV::Unknown;
-    string sTag50 = INVALID_STR;
+    std::string sTag50 = INVALID_STR;
     bool bContractFlag = false;
     int iOdrNum = 0;
-    vector<ExchangeStatus> lExchangeStatus;
+    std::vector<ExchangeStatus> lExchangeStatus;
 
-    vector<string> lSpdName;
-    vector<string> lPdName;
+    std::vector<std::string> lSpdName;
+    std::vector<std::string> lPdName;
 };
 
 
@@ -1640,7 +1649,7 @@ class GuiUpdateData
     double dCurDeviation = 0;
 
     // order status   
-    vector<SpdOdr> lSpdOdr;
+    std::vector<SpdOdr> lSpdOdr;
 
     // Global parameters
     bool bExchangeOpen = false;
@@ -1656,7 +1665,7 @@ class GuiUpdateData
     MaType eMaType = MaType::NormalMA;
 
     // entry info
-    vector<EntryInfo> lEntryInfo;
+    std::vector<EntryInfo> lEntryInfo;
 };
 
 #endif

@@ -15,10 +15,10 @@ class ZTrader
     private:
     InitCfg cCfg;
 
-    mutex oLTLock;
-    vector<LTrader*> lLTrader;
-    vector<Spread> lSpdRcd;
-    unordered_map<string, int> hashLTrader;
+    std::mutex oLTLock;
+    std::vector<LTrader*> lLTrader;
+    std::vector<Spread> lSpdRcd;
+    std::unordered_map<std::string, int> hashLTrader;
 
     DBGClass DBG[1];
     DBSQLHandler cDBSQLHandler[1];
@@ -30,35 +30,35 @@ class ZTrader
     public:  
     
     void Init();   
-    void StartSpread(vector<Spread>& lSpd);
+    void StartSpread(std::vector<Spread>& lSpd);
 
     // message dispacher
     void PriceUpdateHandler(const Product& cPd);
-    void OdrReportHandler(const string& sSpdName, OdrRpt& cOdrRpt);
-    void FillHandler(const string& sSpdName, FillObj& cFillObj);
+    void OdrReportHandler(const std::string& sSpdName, OdrRpt& cOdrRpt);
+    void FillHandler(const std::string& sSpdName, FillObj& cFillObj);
     
     // command
     void OneSecondTimerToAll();
-    void RemoveSpdForm(const string& sSpdName);
+    void RemoveSpdForm(const std::string& sSpdName);
     void SaveAllPositions();  
-    void SavePositionsForSelectedSpd( vector<string>& lSpdName);   
+    void SavePositionsForSelectedSpd( std::vector<std::string>& lSpdName);   
     void LoadAllPositions();  
-    void LoadPositionsForSelectedSpd( vector<string>& lSpdName);   
-    void LoadAutoSavePositionsForSelectedSpd( vector<string>& lSpdName);   
+    void LoadPositionsForSelectedSpd( std::vector<std::string>& lSpdName);   
+    void LoadAutoSavePositionsForSelectedSpd( std::vector<std::string>& lSpdName);   
     void ClosedAllForms();   
-    void ClosedAllFormsForSelectedSpd( vector<string>& lSpdName);  
-    void SetMAAsIsForSelectedSpd( vector<string>& lSpdName);   
-    void StartTradeForSelectedSpd( vector<string>& lSpdName);    
-    void StopInitForSelectedSpd( vector<string>& lSpdName);   
+    void ClosedAllFormsForSelectedSpd( std::vector<std::string>& lSpdName);  
+    void SetMAAsIsForSelectedSpd( std::vector<std::string>& lSpdName);   
+    void StartTradeForSelectedSpd( std::vector<std::string>& lSpdName);    
+    void StopInitForSelectedSpd( std::vector<std::string>& lSpdName);   
     void PauseAll();  
-    void PauseForSelectedSpd( vector<string>& lSpdName);   
-    void ResumeForSelectedSpd( vector<string>& lSpdName);
+    void PauseForSelectedSpd( std::vector<std::string>& lSpdName);   
+    void ResumeForSelectedSpd( std::vector<std::string>& lSpdName);
 
     // misc
-    int GetLTIdFromSpdName(const string& sSpdName);
-    void GetLocalSpdList( vector<string>& lName);   
-    bool IsSpdNameInList(const string& sSpdName,  vector<string>& lSpdNameList);  
-    void GetSpdRcdList( vector<Spread>& lSR);  
+    int GetLTIdFromSpdName(const std::string& sSpdName);
+    void GetLocalSpdList( std::vector<std::string>& lName);   
+    bool IsSpdNameInList(const std::string& sSpdName,  std::vector<std::string>& lSpdNameList);  
+    void GetSpdRcdList( std::vector<Spread>& lSR);  
 
 };
 

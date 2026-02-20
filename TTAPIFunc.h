@@ -9,11 +9,11 @@
 #include <atomic>
 
 
-using TTPriceUpdateHandler = function<void(const ProductPrice&)>; // can be called in lambda function
-using TTOdrAddedHandler = function<void(const string& sSiteOrderKey, double dQty, double dPrice)>; 
-using TTOdrFilledHandler = function<void(double dPrice, int iFilledQty, const string& sOrderNo, const string& sSiteKey)>; 
-using TTOdrDeleteHandler = function<void(const string& sSiteOrderKey, int delQty)>; 
-using TTOdrActionRejected = function<void(const string& sSiteOrderKey, int rejectQty)>; 
+using TTPriceUpdateHandler = std::function<void(const ProductPrice&)>; // can be called in lambda function
+using TTOdrAddedHandler = std::function<void(const std::string& sSiteOrderKey, double dQty, double dPrice)>; 
+using TTOdrFilledHandler = std::function<void(double dPrice, int iFilledQty, const std::string& sOrderNo, const std::string& sSiteKey)>; 
+using TTOdrDeleteHandler = std::function<void(const std::string& sSiteOrderKey, int delQty)>; 
+using TTOdrActionRejected = std::function<void(const std::string& sSiteOrderKey, int rejectQty)>; 
 
 class TTAPIFunc
 {
@@ -40,14 +40,14 @@ class TTAPIFunc
     SpreadAlgo cSpdAlgo[1];
     CMM cCmm[1];
 
-    atomic<bool> exit;     
+    std::atomic<bool> exit;     
     TTPriceUpdateHandler ttPriceHandler = nullptr;     
     TTOdrAddedHandler  ttOdrAddedHandler = nullptr;
     TTOdrFilledHandler ttOdrFilledhandler = nullptr;
     TTOdrDeleteHandler ttOdrDeletedHandler = nullptr;
     TTOdrActionRejected ttOdrActionRejected = nullptr;
     int iOdrUDPSocket = 0;
-    mutex oOdrUDPSocket;
+    std::mutex oOdrUDPSocket;
 
 
     public:    
@@ -84,10 +84,10 @@ class TTAPIFunc
 
     inline void StartThread()
     {
-        thread tTTAPIPrc([this](){TTAPIThreadRun();});
+        std::thread tTTAPIPrc([this](){TTAPIThreadRun();});
         tTTAPIPrc.detach();
 
-        thread tTTAPIOdr([this](){TTAPIOdrThreadRun();});
+        std::thread tTTAPIOdr([this](){TTAPIOdrThreadRun();});
         tTTAPIOdr.detach();
     }
 
@@ -104,7 +104,7 @@ class TTAPIFunc
         {
             // receive  and decode message
             bytesReceived = cCmm->receiveUdpData(cRevUDPSocket, recvBuf, recvBufLen);
-            string sRcv(recvBuf);
+            std::string sRcv(recvBuf);
             //DBG->LogPrint(0, "Receives:" + sRcv);
             DecodeAPIMsg(sRcv, cMsg);
 
@@ -141,7 +141,7 @@ class TTAPIFunc
         {
             // receive  and decode message
             bytesReceived = cCmm->receiveUdpData(iOdrUDPSocket, recvBuf, recvBufLen);
-            string sRcv(recvBuf);
+            std::string sRcv(recvBuf);
             DBG->LogPrint(0, "Receives:" + sRcv);
             DecodeAPIMsg(sRcv, cMsg);
 
@@ -178,16 +178,16 @@ class TTAPIFunc
         exit.store(true);        
     }
    
-    inline string SndOdr(OrderRcd cOrder, double dTTPVMult)
+    inline std::string SndOdr(OrderRcd cOrder, double dTTPVMult)
     {
         try
         {     
 
-            string sLocalKey=GenerateSiteKey();
-            stringstream ss;
+            std::string sLocalKey=GenerateSiteKey();
+            std::stringstream ss;
             ss<<"MsgTp=SndOdr"<<",Contract="<<cOrder.sContract<<", Exchange="<<cOrder.sExchange<<",OdrQ="<<cOrder.iQty<<",OdrP="<<cOrder.sOdrP<<",Tag50="<<cOrder.sTag50<<", LocalKey="<<sLocalKey;
 
-            {lock_guard<mutex> lock(oOdrUDPSocket);  
+            {std::lock_guard<std::mutex> lock(oOdrUDPSocket);  
                 if( true == cCmm->sendUDPPacket(iOdrUDPSocket, "192.168.0.241", 50805, ss.str()))
                 {
                     DBG->LogPrint(0, "SndOdr:" + ss.str());
@@ -198,12 +198,12 @@ class TTAPIFunc
             }     
                  
         }
-        catch (exception& cE)
-        { DBG->LogPrintErr("SndOdr():" + string(cE.what())); }
+        catch (std::exception& cE)
+        { DBG->LogPrintErr("SndOdr():" + std::string(cE.what())); }
         return INVALID_STR;
     }
 
-    inline bool DeleteAnOrder(string sSiteKey)
+    inline bool DeleteAnOrder(std::string sSiteKey)
     {
         try
         {
@@ -212,11 +212,11 @@ class TTAPIFunc
          //   OrderProfile orderProfile = cOrder.GetOrderProfile();
           //  orderProfile.Action = OrderAction.Delete;
           //  m_TradeSubscription.SendOrder(orderProfile);
-            stringstream ss;
+            std::stringstream ss;
             ss<<"MsgTp=DelOdr"<<", LocalKey="<<sSiteKey;
             DBG->LogPrint(0, "DeleteAnOrder:" + ss.str());
 
-             {lock_guard<mutex> lock(oOdrUDPSocket);  
+             {std::lock_guard<std::mutex> lock(oOdrUDPSocket);  
                 if( true == cCmm->sendUDPPacket(iOdrUDPSocket, "192.168.0.241", 50805, ss.str()))
                 {
                     DBG->LogPrint(0, "Delete Order Message is sent.");
@@ -230,13 +230,13 @@ class TTAPIFunc
             }   
             
         }
-        catch (exception& cE)
-        { DBG->LogPrintErr("DeleteOrder():" + string(cE.what())); }
+        catch (std::exception& cE)
+        { DBG->LogPrintErr("DeleteOrder():" + std::string(cE.what())); }
         return false;
     }
 
      // update order pirce
-    inline bool UpdateOrderPrice(string sSiteKey, double dOdrP)
+    inline bool UpdateOrderPrice(std::string sSiteKey, double dOdrP)
     {
         try
         {
@@ -248,11 +248,11 @@ class TTAPIFunc
            // orderProfile.OrderType = OrderType.Limit;
            // bool bSuccess = m_TradeSubscription.SendOrder(orderProfile);               
            // return bSuccess;
-            stringstream ss;
+            std::stringstream ss;
             ss<<"MsgTp=UpdateOdrPrc"<<", LocalKey="<<sSiteKey<<", OdrP="<<dOdrP;
             DBG->LogPrint(0, "UpdateOrderPrice:" + ss.str());
 
-             {lock_guard<mutex> lock(oOdrUDPSocket);  
+             {std::lock_guard<std::mutex> lock(oOdrUDPSocket);  
                 if( true == cCmm->sendUDPPacket(iOdrUDPSocket, "192.168.0.241", 50805, ss.str()))
                 {
                     DBG->LogPrint(0, "UpdateOrderPrice Message is sent.");
@@ -266,8 +266,8 @@ class TTAPIFunc
             }     
 
         }
-        catch (exception& cE)
-        { DBG->LogPrintErr("UpdateOrderPrice():" + string(cE.what())); }
+        catch (std::exception& cE)
+        { DBG->LogPrintErr("UpdateOrderPrice():" + std::string(cE.what())); }
         return false;
     }
 
@@ -276,10 +276,10 @@ class TTAPIFunc
         try
         {
          //   m_TradeSubscription.DeleteAll();
-            string sMsg= "MsgTp=DelAllOdr";
+            std::string sMsg= "MsgTp=DelAllOdr";
             DBG->LogPrint(0, "DelAllOdr:" + sMsg);
 
-             {lock_guard<mutex> lock(oOdrUDPSocket);  
+             {std::lock_guard<std::mutex> lock(oOdrUDPSocket);  
                 if( true == cCmm->sendUDPPacket(iOdrUDPSocket, "192.168.0.241", 50805, sMsg))
                 {
                     DBG->LogPrint(0, "Delete Order Message is sent.");
@@ -293,23 +293,23 @@ class TTAPIFunc
             }   
             return true;
         }
-        catch (exception& cE)
-        { DBG->LogPrintErr("DeleteOrder():" + string(cE.what())); }
+        catch (std::exception& cE)
+        { DBG->LogPrintErr("DeleteOrder():" + std::string(cE.what())); }
         return false;
     }
 
         // decode message
-    inline bool DecodeAPIMsg(const string& sRcv, APIMsg& cMsg)
+    inline bool DecodeAPIMsg(const std::string& sRcv, APIMsg& cMsg)
     {
         try
         {
             // message initialized      
             cMsg.Init();      
-            vector<string> vPara = cCmm->splitString( sRcv, ",");         
+            std::vector<std::string> vPara = cCmm->splitString( sRcv, ",");         
 
             for (int j = 0; j < vPara.size(); j++)
             {            
-                vector<string> sNameValue = cCmm->splitString(vPara[j], "=");
+                std::vector<std::string> sNameValue = cCmm->splitString(vPara[j], "=");
                 if("MsgTp"==sNameValue[0])cMsg.eMsgTp = cSpdAlgo->stringToAPIMsgTp(sNameValue[1]);
                 else if("Name"==sNameValue[0]) cMsg.sName = sNameValue[1];
                 else if("BidP"==sNameValue[0]) cMsg.dBidP = stod(sNameValue[1]);   
@@ -328,17 +328,17 @@ class TTAPIFunc
                 
             return true;
         }
-        catch (const exception& e)
-        { DBG->LogPrintErr("DecodeAPIMsg(): " + string(e.what())); }
+        catch (const std::exception& e)
+        { DBG->LogPrintErr("DecodeAPIMsg(): " + std::string(e.what())); }
         return false;
     }
 
-    inline string GenerateSiteKey()
+    inline std::string GenerateSiteKey()
     {
-        auto now = chrono::system_clock::now();
-        auto now_us = chrono::time_point_cast<chrono::microseconds>(now);
+        auto now = std::chrono::system_clock::now();
+        auto now_us = std::chrono::time_point_cast<std::chrono::microseconds>(now);
         auto epoch = now_us.time_since_epoch();
-        auto microseconds = chrono::duration_cast<chrono::microseconds>(epoch).count();
+        auto microseconds = std::chrono::duration_cast<std::chrono::microseconds>(epoch).count();
 
         // Convert microseconds to a hexadecimal string for compact representation
         std::stringstream ss;

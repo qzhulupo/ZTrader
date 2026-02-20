@@ -190,8 +190,8 @@ bool OrderHandler::SetSpdParaOnline(Spread& cSpd)
 
         if (cSpd.iMaxEntry != cSpread.iMaxEntry) 
         {
-            DBG->LogPrint(0, "INFO: OldMaxEntry=" + to_string(cSpread.iMaxEntry)
-                        + ", NewMaxEntry=" +  to_string(cSpd.iMaxEntry));
+            DBG->LogPrint(0, "INFO: OldMaxEntry=" + std::to_string(cSpread.iMaxEntry)
+                        + ", NewMaxEntry=" +  std::to_string(cSpd.iMaxEntry));
             cSpread.iMaxEntry = cSpd.iMaxEntry;                 
             ResetEntryInfoList();
         }
@@ -232,8 +232,8 @@ void OrderHandler::SetTimersInfo(Setting& cInfo)
         }
 
         // settlement time              
-        string sOldSettleTime = cCmm->timeToHHMMSS(cSetting.cSettleTime);
-        string sNewSettleTime = cCmm->timeToHHMMSS(cInfo.cSettleTime);
+        std::string sOldSettleTime = cCmm->timeToHHMMSS(cSetting.cSettleTime);
+        std::string sNewSettleTime = cCmm->timeToHHMMSS(cInfo.cSettleTime);
         if (sOldSettleTime!=sNewSettleTime)
         {
             cTodaySettleTime = cCmm->GetTodaySettlementTime(cInfo.cSettleTime);
@@ -344,11 +344,11 @@ void OrderHandler::SetMA(double dLegMA[])
             // update the status 
             UpdateEntryInfoPrice();
 
-            DBG->LogPrint(0, "INFO: SetMAWinPara() MaP=" + to_string(cSpread.GetSpdMaP()) + ", LegMA=" + cCmm->arrayToString(dLegMA, iLegN));
+            DBG->LogPrint(0, "INFO: SetMAWinPara() MaP=" + std::to_string(cSpread.GetSpdMaP()) + ", LegMA=" + cCmm->arrayToString(dLegMA, iLegN));
         
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("SetMA():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("SetMA():" + std::string(cE.what())); }
 }
 void OrderHandler::SetMA()
 {
@@ -365,11 +365,11 @@ void OrderHandler::SetMA()
         // update the status 
         UpdateEntryInfoPrice();
 
-        DBG->LogPrint(0, "INFO: SetMAWinPara() as its theoretical price, MaP=" + to_string(cSpread.GetSpdMaP()) + ", SpdP=" + to_string(cSpread.dSpdP));
+        DBG->LogPrint(0, "INFO: SetMAWinPara() as its theoretical price, MaP=" + std::to_string(cSpread.GetSpdMaP()) + ", SpdP=" + std::to_string(cSpread.dSpdP));
         
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("SetMA():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("SetMA():" + std::string(cE.what())); }
 }
 
 // RESET: today PL
@@ -433,7 +433,7 @@ void OrderHandler::PrintHoldingAndOrderQtyCheck()
 }
 
 // Position: Get Position Info
-void OrderHandler::GetPositionInfo(Spread& cSpd, Setting& cSet, vector<EntryInfo>& lEInfo, OdrHdlPara& cOHPara)
+void OrderHandler::GetPositionInfo(Spread& cSpd, Setting& cSet, std::vector<EntryInfo>& lEInfo, OdrHdlPara& cOHPara)
 {   
     
     // spread parameters
@@ -604,7 +604,7 @@ void OrderHandler::RetrievePosition(SaveTp eSaveTp)
             bPositionLoadingFlag = false;
         
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("RetrievePosition" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("RetrievePosition" + std::string(cE.what())); }
     bPositionLoadingFlag = false;
 }

@@ -30,7 +30,7 @@ void APIHander::Init(DBGClass * cD, DBSQLHandler * cDB)
     {
         if (lProduct[i].sName!=INVALID_STR)
         {
-            DBG->LogPrint(0, "Generate Hash table, Name=" + lProduct[i].sName + ", i=" + to_string(i));
+            DBG->LogPrint(0, "Generate Hash table, Name=" + lProduct[i].sName + ", i=" + std::to_string(i));
             hashProduct[lProduct[i].sName]= i; // hash table is sorted on contract          
         }
         else
@@ -42,7 +42,7 @@ void APIHander::Init(DBGClass * cD, DBSQLHandler * cDB)
     // initialize API 
     ZTCSetting cSetting;
     cDBSQLHandler->RetrieveZTCSetting(cSetting);
-    string appSecretKey = cSetting.sAppKeyZTrader;
+    std::string appSecretKey = cSetting.sAppKeyZTrader;
     DBG->LogPrint(0, "appSecretKey=" + appSecretKey + ", exchangeType=" +  cSpdAlgo->exchangeTpToString(cSetting.eExchangeType));
     //string appSecretKey = "7bc0b2c2-a752-4558-2e99-25b8a17e1277:031826c1-3d90-20fe-3166-a92c185c9f2b";  // Uat               
 
@@ -65,10 +65,10 @@ void APIHander::Init(DBGClass * cD, DBSQLHandler * cDB)
 
     tf->Init(DBG);
     tf->RegisterTTPriceUpdateHandler([this](const ProductPrice& cP){ this->OnPrcUpdate(cP); });
-    tf->RegisterTTOnOdrAdded([this](const string& sSiteOrderKey, double dQty, double dPrice){ this->OnOrderAdded(sSiteOrderKey, dQty, dPrice); });
-    tf->RegisterTTOnOdrFilled([this](double dPrice, int iFilledQty, const string& sOrderNo, const string& sSiteKey){ this->OnOrderFilled(dPrice, iFilledQty, sOrderNo, sSiteKey); });
-    tf->RegisterTTOnOdrDeleted([this](const string& sSiteOrderKey, int delQty){ this->OnOrderDeleted(sSiteOrderKey, delQty); });
-    tf->RegisterTTOnOdrActionRejected([this](const string& sSiteOrderKey, int rejectQty){ this->OnOrderActionRejected(sSiteOrderKey, rejectQty);});
+    tf->RegisterTTOnOdrAdded([this](const std::string& sSiteOrderKey, double dQty, double dPrice){ this->OnOrderAdded(sSiteOrderKey, dQty, dPrice); });
+    tf->RegisterTTOnOdrFilled([this](double dPrice, int iFilledQty, const std::string& sOrderNo, const std::string& sSiteKey){ this->OnOrderFilled(dPrice, iFilledQty, sOrderNo, sSiteKey); });
+    tf->RegisterTTOnOdrDeleted([this](const std::string& sSiteOrderKey, int delQty){ this->OnOrderDeleted(sSiteOrderKey, delQty); });
+    tf->RegisterTTOnOdrActionRejected([this](const std::string& sSiteOrderKey, int rejectQty){ this->OnOrderActionRejected(sSiteOrderKey, rejectQty);});
     
     //tf->RegisterTTPriceUpdateHandler(OnPrcUpdate);
     tf->StartThread(); 

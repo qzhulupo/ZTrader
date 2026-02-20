@@ -10,13 +10,13 @@ void DBSQLHandler::Init(DBGClass * cD, InitCfg& cCfg)
             ";PWD=" + cCmm->trim(cCfg.sPassword) + ";TrustServerCertificate=yes;";
         DBG->LogPrint(0, "INFO: SQL Database Conn=" + sConn);      
     }
-    catch(const exception& e)
-    {cerr <<"DBSQLHandler: " <<e.what() << '\n'; }
+    catch(const std::exception& e)
+    {std::cerr <<"DBSQLHandler: " <<e.what() << '\n'; }
 }   
 
 void DBSQLHandler::checkError(SQLRETURN ret, SQLHANDLE handle, SQLSMALLINT type, const std::string& msg) 
 {
-    stringstream ss;
+    std::stringstream ss;
     if (ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO) 
     {
         SQLCHAR sqlState[1024];
@@ -58,12 +58,12 @@ SQLHDBC DBSQLHandler::connectToDatabase(SQLHENV& hEnv)
 
         return hDbc;
     }
-    catch(const exception& e)
-    { cerr<<"connectToDatabase::"<<e.what()<<endl;}
+    catch(const std::exception& e)
+    { std::cerr<<"connectToDatabase::"<<e.what()<<std::endl;}
     return nullptr;
 }
 
-SQLHSTMT DBSQLHandler::executeStatement(SQLHDBC& hDbc, string& sCmd)
+SQLHSTMT DBSQLHandler::executeStatement(SQLHDBC& hDbc, std::string& sCmd)
 {
     SQLHSTMT hStmt = nullptr;
 
@@ -100,18 +100,18 @@ void DBSQLHandler::disconnectDatabase(SQLHENV& hEnv, SQLHDBC& hDbc, SQLHSTMT& hS
             SQLFreeHandle(SQL_HANDLE_ENV, hEnv);
         DBG->LogPrint(0, "Disconnected from Database");            
     }
-    catch(const exception& e)
-    { DBG->LogPrintErr("cleanupDatabase()::" + string(e.what())); }       
+    catch(const std::exception& e)
+    { DBG->LogPrintErr("cleanupDatabase()::" + std::string(e.what())); }       
 }
    
 // retrieve 
-bool DBSQLHandler::RetrieveHostNameList(vector<string>& lHostName)
+bool DBSQLHandler::RetrieveHostNameList(std::vector<std::string>& lHostName)
 {
     try
     {
         SQLCHAR sVal[1024];
         SQLLEN vL; 
-        string sCmd = "SELECT Distinct HostName FROM ZTC_SpdPara"; // select distinct HostName only
+        std::string sCmd = "SELECT Distinct HostName FROM ZTC_SpdPara"; // select distinct HostName only
         DBG->LogPrint(0, sCmd);
 
         SQLHENV hEnv = nullptr;
@@ -134,12 +134,12 @@ bool DBSQLHandler::RetrieveHostNameList(vector<string>& lHostName)
         disconnectDatabase(hEnv, hDbc, hStmt);
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("RetrieveHostNameList():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("RetrieveHostNameList():" + std::string(e.what())); }
     return false;
 }
 
-bool DBSQLHandler::RetrieveSpread(const string& sSpdName, Spread& cSpread, vector<PairDef>& lPairList)
+bool DBSQLHandler::RetrieveSpread(const std::string& sSpdName, Spread& cSpread, std::vector<PairDef>& lPairList)
 {
     try
     {
@@ -149,7 +149,7 @@ bool DBSQLHandler::RetrieveSpread(const string& sSpdName, Spread& cSpread, vecto
         SQLLEN vL;           
 
         //retrieve the spread spec
-        string sCmd = "SELECT WinSize,MaxEntry,Deviation,WLegId,RiskLimitMult,LossLimitMult,RiskLimit,OutRangeDelTimer,PreExchangeCloseTimer,"
+        std::string sCmd = "SELECT WinSize,MaxEntry,Deviation,WLegId,RiskLimitMult,LossLimitMult,RiskLimit,OutRangeDelTimer,PreExchangeCloseTimer,"
             "CLWinSize,ExitBBO,LegN,DefaultTraderId,Account FROM ZTC_SpdPara WHERE SpdName = '" + sSpdName + "'";
         DBG->LogPrint(0, "INFO: " + sCmd);
 
@@ -193,8 +193,8 @@ bool DBSQLHandler::RetrieveSpread(const string& sSpdName, Spread& cSpread, vecto
         while (SQLFetch(hStmt) == SQL_SUCCESS) 
         {
             int iLegId;
-            string sExchangeCloseTime1 = "";
-            string sExchangeCloseTime2 = "";
+            std::string sExchangeCloseTime1 = "";
+            std::string sExchangeCloseTime2 = "";
             SQLGetData(hStmt, 1, SQL_C_SLONG, &iLegId, 0, NULL);   
             SQLGetData(hStmt, 2, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpread.cLegs[iLegId].sProduct = reinterpret_cast<char*>(sVal);               
             SQLGetData(hStmt, 3, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpread.cLegs[iLegId].sProductType = reinterpret_cast<char*>(sVal); 
@@ -244,20 +244,20 @@ bool DBSQLHandler::RetrieveSpread(const string& sSpdName, Spread& cSpread, vecto
         disconnectDatabase(hEnv, hDbc, hStmt);
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveSpread():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveSpread():" + std::string(e.what())); }
     catch(...)
     { DBG->LogPrintErr("DBSQLHandler::RetrieveSpread():"); }
     return false;
 }
 
-bool DBSQLHandler::RetrieveSpdPairList(vector<PairDef>& lPairList, const string& sSpdName)
+bool DBSQLHandler::RetrieveSpdPairList(std::vector<PairDef>& lPairList, const std::string& sSpdName)
 {
     try
     {
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);
-        string sCmd = "SELECT PairId,EntryLevel,ExitLevel FROM ZTC_PairList WHERE SpdName='" + sSpdName + "'";
+        std::string sCmd = "SELECT PairId,EntryLevel,ExitLevel FROM ZTC_PairList WHERE SpdName='" + sSpdName + "'";
         DBG->LogPrint(0, "INFO: " + sCmd);
         SQLHSTMT hStmt = executeStatement(hDbc, sCmd);   
 
@@ -276,8 +276,8 @@ bool DBSQLHandler::RetrieveSpdPairList(vector<PairDef>& lPairList, const string&
         disconnectDatabase(hEnv, hDbc, hStmt);
         return true;
     }
-    catch (const exception &e)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveSpdPairList(): " + string(e.what())); return false; }          
+    catch (const std::exception &e)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveSpdPairList(): " + std::string(e.what())); return false; }          
 }
 
 void DBSQLHandler::RetrieveZTCSetting(ZTCSetting &cSetting)
@@ -289,14 +289,14 @@ void DBSQLHandler::RetrieveZTCSetting(ZTCSetting &cSetting)
         SQLCHAR sVal[1024];
         SQLLEN vL;              
 
-        string sCmd = "SELECT RatioDiffThr,CorrThr,ScoreThr,ZTraderLocationX,ZTraderLocationY,AppKeyZTrader,"
+        std::string sCmd = "SELECT RatioDiffThr,CorrThr,ScoreThr,ZTraderLocationX,ZTraderLocationY,AppKeyZTrader,"
             "ExchangeType FROM ZTC_Setting WHERE HostName='" + cSetting.sHostName + "'";
         DBG->LogPrint(0, "INFO: " + sCmd);
 
         // Allocate statement handle
         SQLHSTMT hStmt = executeStatement(hDbc, sCmd);   
 
-        string sExchangeType = "UAT";
+        std::string sExchangeType = "UAT";
         if (SQLFetch(hStmt) == SQL_SUCCESS) 
         {     
             SQLGetData(hStmt, 1, SQL_C_DOUBLE, &cSetting.dRatioDiffThr, 0, NULL);  
@@ -312,13 +312,13 @@ void DBSQLHandler::RetrieveZTCSetting(ZTCSetting &cSetting)
         // close the connection            
         disconnectDatabase(hEnv, hDbc, hStmt);
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveZTCSetting():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveZTCSetting():" + std::string(e.what())); }
     catch(...)
     { DBG->LogPrintErr("DBSQLHandler::RetrieveZTCSetting():"); }       
 }
 
-bool DBSQLHandler::RetrieveSetting(Setting& cSetInfo, const string& sSpdName)
+bool DBSQLHandler::RetrieveSetting(Setting& cSetInfo, const std::string& sSpdName)
 {           
     try
     {
@@ -328,14 +328,14 @@ bool DBSQLHandler::RetrieveSetting(Setting& cSetInfo, const string& sSpdName)
         SQLHDBC hDbc = connectToDatabase(hEnv);            
         
         // commmand execution
-        string sCmd = "SELECT AutoStartWeekdayDft,AutoStartSundayDft,AutoStopWeekdayDft,AutoStopSundayDft,InitMACalWeedayDft,InitMACalSundayDft,"
+        std::string sCmd = "SELECT AutoStartWeekdayDft,AutoStartSundayDft,AutoStopWeekdayDft,AutoStopSundayDft,InitMACalWeedayDft,InitMACalSundayDft,"
                 "LocationX,LocationY,CommEnabled,ZTMIpAddr,ZTMPort,SettleEnabled,SettleTime,SafeGuardEnabled,"
                 "MaxSpdPosition,MaxSpdOdrSize,MaxTotalLoss FROM ZTrader_Setting WHERE SpdName='" + sSpdName + "'";
         DBG->LogPrint(0, sCmd);
         SQLHSTMT hStmt=executeStatement(hDbc, sCmd);
         if(hStmt == nullptr){DBG->LogPrintErr("RetrieveSetting():execute error"); return false;}
 
-        string sSettleTime = "";
+        std::string sSettleTime = "";
         if (SQLFetch(hStmt) == SQL_SUCCESS) 
         { 
             SQLGetData(hStmt, 1, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSetInfo.sAutoStartWeekdayDft = reinterpret_cast<char*>(sVal);  
@@ -381,14 +381,14 @@ bool DBSQLHandler::RetrieveSetting(Setting& cSetInfo, const string& sSpdName)
         DBG->LogPrintSetting(cSetInfo);
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveSetting():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveSetting():" + std::string(e.what())); }
     catch(...)
     { DBG->LogPrintErr("DBSQLHandler::RetrieveSetting():"); } 
     return false;
 }
 
-bool DBSQLHandler::RetrieveLocalProduct(vector<Product>& lPd)
+bool DBSQLHandler::RetrieveLocalProduct(std::vector<Product>& lPd)
 {          
     try
     {
@@ -397,12 +397,12 @@ bool DBSQLHandler::RetrieveLocalProduct(vector<Product>& lPd)
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);     
 
-        string sCmd = "SELECT SpdName FROM ZTC_SpdPara WHERE HostName='" + cCmm->GetHostName() + "'"; // select distinct SpreadName only
+        std::string sCmd = "SELECT SpdName FROM ZTC_SpdPara WHERE HostName='" + cCmm->GetHostName() + "'"; // select distinct SpreadName only
         DBG->LogPrint(0, sCmd);
         SQLHSTMT hStmt=executeStatement(hDbc, sCmd);
         if(hStmt == nullptr){DBG->LogPrintErr("RetrieveLocalProduct()::SpdName:execute error"); return false;}
 
-        vector<string> lSpdName;
+        std::vector<std::string> lSpdName;
         while (SQLFetch(hStmt) == SQL_SUCCESS) 
         {
             SQLGetData(hStmt, 1, SQL_C_CHAR, sVal, sizeof(sVal), &vL); 
@@ -421,7 +421,7 @@ bool DBSQLHandler::RetrieveLocalProduct(vector<Product>& lPd)
 
             while (SQLFetch(hStmt) == SQL_SUCCESS) 
             {
-                string sContract = "";
+                std::string sContract = "";
                 SQLGetData(hStmt, 1, SQL_C_CHAR, sVal, sizeof(sVal), &vL); 
                 if (vL != SQL_NULL_DATA) sContract = reinterpret_cast<char*>(sVal);
 
@@ -452,8 +452,8 @@ bool DBSQLHandler::RetrieveLocalProduct(vector<Product>& lPd)
                 SQLGetData(hStmt, 1, SQL_C_DOUBLE, &ticksize, 0, NULL);lPd[i].dTTTickSize = ticksize;
                 SQLGetData(hStmt, 2, SQL_C_DOUBLE, &pv,  0, NULL);  lPd[i].dTTPointValue = pv;
                 SQLGetData(hStmt, 3, SQL_C_DOUBLE, &lPd[i].dTTPVMult, 0, NULL); 
-                DBG->LogPrint(0, "ProductName=" + lPd[i].sProduct + ", Contract=" + lPd[i].sContract + ", TTTickSize=" + to_string(lPd[i].dTTTickSize) +
-                    ", TTPointValue=" + to_string(lPd[i].dTTPointValue) +  ", TTPVMult=" + to_string(lPd[i].dTTPVMult) );
+                DBG->LogPrint(0, "ProductName=" + lPd[i].sProduct + ", Contract=" + lPd[i].sContract + ", TTTickSize=" + std::to_string(lPd[i].dTTTickSize) +
+                    ", TTPointValue=" + std::to_string(lPd[i].dTTPointValue) +  ", TTPVMult=" + std::to_string(lPd[i].dTTPVMult) );
             }
         }
 
@@ -461,12 +461,12 @@ bool DBSQLHandler::RetrieveLocalProduct(vector<Product>& lPd)
         disconnectDatabase(hEnv, hDbc, hStmt);
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveLocalProduct():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveLocalProduct():" + std::string(e.what())); }
     return false;
 }
 
-bool DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd)
+bool DBSQLHandler::RetrieveAllLocalSpdPara(std::vector<Spread>& lSpd)
 {
     try
     {
@@ -475,7 +475,7 @@ bool DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd)
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);   
        
-        string sCmd = "SELECT WinSize,MaxEntry,Deviation,WLegId,RiskLimitMult,LossLimitMult,RiskLimit,OutRangeDelTimer,PreExchangeCloseTimer,"
+        std::string sCmd = "SELECT WinSize,MaxEntry,Deviation,WLegId,RiskLimitMult,LossLimitMult,RiskLimit,OutRangeDelTimer,PreExchangeCloseTimer,"
             "CLWinSize,ExitBBO,LegN,DefaultTraderId,Account,SpdName FROM ZTC_SpdPara WHERE HostName = '" + cCmm->GetHostName() + "'";
         DBG->LogPrint(0, "INFO: " + sCmd);
 
@@ -529,8 +529,8 @@ bool DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd)
             while (SQLFetch(hStmt) == SQL_SUCCESS) 
             {
                 int iLegId;
-                string sExchangeCloseTime1 = "";
-                string sExchangeCloseTime2 = "";
+                std::string sExchangeCloseTime1 = "";
+                std::string sExchangeCloseTime2 = "";
                 SQLGetData(hStmt, 1, SQL_C_SLONG, &iLegId, 0, NULL);   
                 SQLGetData(hStmt, 2, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpread.cLegs[iLegId].sProduct = reinterpret_cast<char*>(sVal);               
                 SQLGetData(hStmt, 3, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpread.cLegs[iLegId].sProductType = reinterpret_cast<char*>(sVal); 
@@ -545,8 +545,8 @@ bool DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd)
         return true;     
         
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveAllLocalSpdPara(): " +string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveAllLocalSpdPara(): " + std::string(e.what())); }
     return false;
 }
 
@@ -559,8 +559,8 @@ bool DBSQLHandler::RetrieveProductPara(Spread& cSpd)
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);   
         SQLHSTMT hStmt = nullptr;
-        string sCmd = "";
-        string sTime = "";
+        std::string sCmd = "";
+        std::string sTime = "";
 
             
         for (int i = 0; i < cSpd.cLegs.size(); i++)
@@ -580,7 +580,7 @@ bool DBSQLHandler::RetrieveProductPara(Spread& cSpd)
 
             if ( cCmm->containsSubstring(sTime, "/"))
             {
-                vector<string> sTmp = cCmm->splitString(sTime, "/");
+                std::vector<std::string> sTmp = cCmm->splitString(sTime, "/");
                 cSpdAlgo->ConvertToExchangeCloseTime(sTmp[0], cSpd.cLegs[i].cExchangeCloseTime1);
                 cSpdAlgo->ConvertToExchangeCloseTime(sTmp[1], cSpd.cLegs[i].cExchangeCloseTime2);
             }
@@ -593,12 +593,12 @@ bool DBSQLHandler::RetrieveProductPara(Spread& cSpd)
         disconnectDatabase(hEnv, hDbc, hStmt);
         return true;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveProductPara(): " + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveProductPara(): " + std::string(cE.what())); }
     return false;
 }
 
-bool DBSQLHandler::RetrieveMASchedule(vector<MASchedule>& lMASchedule, const string& sSpdName)
+bool DBSQLHandler::RetrieveMASchedule(std::vector<MASchedule>& lMASchedule, const std::string& sSpdName)
 {
     DBG->LogPrint(0, "INFO: RetrieveMASchedule, sSpdName=" + sSpdName);         
     try
@@ -606,7 +606,7 @@ bool DBSQLHandler::RetrieveMASchedule(vector<MASchedule>& lMASchedule, const str
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);
         
-        string sCmd = "SELECT TimeMin,WinSizeMlt FROM ZTrader_MASchedule WHERE SpdName='" + sSpdName + "'";
+        std::string sCmd = "SELECT TimeMin,WinSizeMlt FROM ZTrader_MASchedule WHERE SpdName='" + sSpdName + "'";
         DBG->LogPrint(0, sCmd);
         SQLHSTMT hStmt=executeStatement(hDbc, sCmd);
         if(hStmt == nullptr){DBG->LogPrintErr("RetrieveLocalProduct()::SpdName:execute error"); return false;}
@@ -624,12 +624,12 @@ bool DBSQLHandler::RetrieveMASchedule(vector<MASchedule>& lMASchedule, const str
         disconnectDatabase(hEnv, hDbc, hStmt);
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DatabseaHandler::RetrieveMASchedule():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DatabseaHandler::RetrieveMASchedule():" + std::string(e.what())); }
     return false;
 }
    
-void DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd, STRATEGY eStrategy)
+void DBSQLHandler::RetrieveAllLocalSpdPara(std::vector<Spread>& lSpd, STRATEGY eStrategy)
 {  
     try
     { 
@@ -638,7 +638,7 @@ void DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd, STRATEGY eStrat
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);
 
-        string sCmd = "SELECT SpdName,SpdTbName,WinSize,Deviation,MaxEntry,RiskLimit,Exchange,UpdateTime,TradeEnabled,PCEnabled,LastTradingDay,HostName,"
+        std::string sCmd = "SELECT SpdName,SpdTbName,WinSize,Deviation,MaxEntry,RiskLimit,Exchange,UpdateTime,TradeEnabled,PCEnabled,LastTradingDay,HostName,"
             "LastSelectFlag,LegN,LegMA,LastMaxEntry,Account,AvCorr,RatioDiff,AvPLScore FROM ZTC_SpdPara WHERE HostName='" + cCmm->GetHostName() + "'";               
         DBG->LogPrint(0, sCmd);
         SQLHSTMT hStmt=executeStatement(hDbc, sCmd);
@@ -647,15 +647,15 @@ void DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd, STRATEGY eStrat
         lSpd.clear();
         while (SQLFetch(hStmt) == SQL_SUCCESS) 
         {
-            string sSpdName = "";
-            string sLegMA = "";
+            std::string sSpdName = "";
+            std::string sLegMA = "";
             SQL_TIMESTAMP_STRUCT cTime;
             
             SQLGetData(hStmt, 1, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) sSpdName = reinterpret_cast<char*>(sVal);  
             switch (eStrategy)
             {
-                case STRATEGY::Day: if (sSpdName.find("DAY") == string::npos) continue; break;
-                case STRATEGY::Night: if (sSpdName.find("NIGHT")== string::npos) continue; break;                   
+                case STRATEGY::Day: if (sSpdName.find("DAY") == std::string::npos) continue; break;
+                case STRATEGY::Night: if (sSpdName.find("NIGHT")== std::string::npos) continue; break;                   
                 case STRATEGY::All: break;
             } 
             Spread cSpd;
@@ -681,7 +681,7 @@ void DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd, STRATEGY eStrat
             SQLGetData(hStmt, 20, SQL_C_DOUBLE, &cSpd.dAvPLScore, 0, NULL); 
             if (sLegMA != "")
             {
-                vector<string> sTmp = cCmm->splitString(sLegMA,"|");
+                std::vector<std::string> sTmp = cCmm->splitString(sLegMA,"|");
                 for (int i = 0; i < cSpd.iLegN; i++)
                     cSpd.dLegMA[i] = stod(sTmp[i]);
             }
@@ -720,11 +720,11 @@ void DBSQLHandler::RetrieveAllLocalSpdPara(vector<Spread>& lSpd, STRATEGY eStrat
         // disconnect and free resourse
         disconnectDatabase(hEnv, hDbc, hStmt);                      
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DBSQLHandler::RetrieveAllLocalSpdPara(): " + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DBSQLHandler::RetrieveAllLocalSpdPara(): " + std::string(e.what())); }
 }
 
-bool DBSQLHandler::RetriveTraderInfo(const string& sProjectName, vector<TraderInfo>& lTraderInfo)
+bool DBSQLHandler::RetriveTraderInfo(const std::string& sProjectName, std::vector<TraderInfo>& lTraderInfo)
 {
     try
     {
@@ -734,7 +734,7 @@ bool DBSQLHandler::RetriveTraderInfo(const string& sProjectName, vector<TraderIn
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);
 
-        string sCmd = "SELECT TraderId,ExcutionName,PlatForm,StartTime,EndTime FROM ZTC_TraderInfo WHERE ProjectName='" + sProjectName + "'";
+        std::string sCmd = "SELECT TraderId,ExcutionName,PlatForm,StartTime,EndTime FROM ZTC_TraderInfo WHERE ProjectName='" + sProjectName + "'";
         DBG->LogPrint(0, "INFO: " + sCmd);
         SQLHSTMT hStmt=executeStatement(hDbc, sCmd);
         if(hStmt == nullptr){DBG->LogPrintErr("RetriveTraderInfo()::execute error"); return false;}
@@ -756,14 +756,14 @@ bool DBSQLHandler::RetriveTraderInfo(const string& sProjectName, vector<TraderIn
         disconnectDatabase(hEnv, hDbc, hStmt);      
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DatabseaHandler::RetriveTraderInfo():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DatabseaHandler::RetriveTraderInfo():" + std::string(e.what())); }
     return false;
 }
 
 // save
 // position
-bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, vector<EntryInfo>& lEntryInfo, OdrHdlPara& cOdrHdlPara, SaveTp eSaveTp)
+bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, std::vector<EntryInfo>& lEntryInfo, OdrHdlPara& cOdrHdlPara, SaveTp eSaveTp)
 {
     try
     {
@@ -774,7 +774,7 @@ bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, vector<EntryInf
         SQLHDBC hDbc = connectToDatabase(hEnv);
         
         // Delete Position and Position Entry
-        string sCmd = "delete from ZTrader_Position where SpdName='" + cSpd.sSpdName + "' AND SaveTp='" + cSpdAlgo->ConvertSaveTpToString(eSaveTp) + "'";
+        std::string sCmd = "delete from ZTrader_Position where SpdName='" + cSpd.sSpdName + "' AND SaveTp='" + cSpdAlgo->ConvertSaveTpToString(eSaveTp) + "'";
         DBG->LogPrint(0, sCmd);
         SQLHSTMT hStmt=executeStatement(hDbc, sCmd);
         if(hStmt == nullptr){DBG->LogPrintErr("SavePosition()::ZTrader_Position:execute error"); return false;}
@@ -790,7 +790,7 @@ bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, vector<EntryInf
         if(hStmt == nullptr){DBG->LogPrintErr("SavePosition()::ZTrader_PositionEntry:execute error"); return false;}
 
 
-        string sCycleStartTime = "1/1/2000 12:00:01 PM";
+        std::string sCycleStartTime = "1/1/2000 12:00:01 PM";
         if (cSpd.cCycleStartTime != 0)
             sCycleStartTime = cCmm->timeToString(cSpd.cCycleStartTime);
 
@@ -803,21 +803,21 @@ bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, vector<EntryInf
             "OdrHdlStat,MaType,MAValid,PauseFlag,HungFlag,LargeOpenLoss,SaveTp)" 
             " values( '" + cSpd.sSpdName + "'" 
             ", '" + cCmm->timeToString(time(0)) + "'" 
-            ", " + to_string(cSpd.cLegs.size()) +
-            ", " + to_string(cSpd.iMaxEntry) +                
-            ", " + to_string(cSpd.iCycleNo) +
+            ", " + std::to_string(cSpd.cLegs.size()) +
+            ", " + std::to_string(cSpd.iMaxEntry) +                
+            ", " + std::to_string(cSpd.iCycleNo) +
             ", '" + sCycleStartTime + "'" +
-            ", " + to_string(cSpd.dLastSpdQty) +
-            ", " + to_string(cSpd.dCycleOpenPL) +
-            ", " + to_string(cSpd.dCycleClosedPL) +
-            ", " + to_string(cSpd.dCycleClosedCost) +
-            ", " + to_string(cSpd.dCyclePotentialPL) +
-            ", " + to_string(cSpd.dCycleSlippage) +
-            ", " + to_string(cSpd.dOpenLossLimit) +
-            ", " + to_string(cSpd.dTodayOutCyclePL) +
-            ", " + to_string(cSpd.dTodayMaxProfit) +
-            ", " + to_string(cSpd.iAutoExitStageId) +
-            ", " + to_string(cSpd.dAutoExitWinSize) +
+            ", " + std::to_string(cSpd.dLastSpdQty) +
+            ", " + std::to_string(cSpd.dCycleOpenPL) +
+            ", " + std::to_string(cSpd.dCycleClosedPL) +
+            ", " + std::to_string(cSpd.dCycleClosedCost) +
+            ", " + std::to_string(cSpd.dCyclePotentialPL) +
+            ", " + std::to_string(cSpd.dCycleSlippage) +
+            ", " + std::to_string(cSpd.dOpenLossLimit) +
+            ", " + std::to_string(cSpd.dTodayOutCyclePL) +
+            ", " + std::to_string(cSpd.dTodayMaxProfit) +
+            ", " + std::to_string(cSpd.iAutoExitStageId) +
+            ", " + std::to_string(cSpd.dAutoExitWinSize) +
             ", '" + cCmm->boolToString(cSetting.bAutoStartEnabled) + "'" +
             ", '" + cCmm->boolToString(cSetting.bAutoEndEnabled) + "'" +
             ", '" + cCmm->timeToString(cSetting.cAutoStartTime) + "'" +
@@ -845,24 +845,24 @@ bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, vector<EntryInf
                 "TotalBuyQty,TotalSellQty,AvBuyPrice,AvSellPrice,OpenBuyQ,OpenSellQ,OpenAvBuyP,OpenAvSellP," 
                 "TickPriceStep,PointValue,SettleP,BidP,AskP,BidQ,AskQ,SaveTp)" 
                 " values( '" + cSpd.sSpdName + "'" +
-                ", " + to_string(i) +
-                ", " + to_string(cSpd.cLegs[i].dMaP) +
-                ", " + to_string(cSpd.cLegs[i].dRealMaP) +
-                ", " + to_string(cSpd.cLegs[i].iTotalBuyQty) +
-                ", " + to_string(cSpd.cLegs[i].iTotalSellQty) +
-                ", " + to_string(cSpd.cLegs[i].dAvBuyPrice) +
-                ", " + to_string(cSpd.cLegs[i].dAvSellPrice) +
-                ", " + to_string(cSpd.cLegs[i].iOpenBuyQ) +
-                ", " + to_string( cSpd.cLegs[i].iOpenSellQ) +
-                ", " + to_string(cSpd.cLegs[i].dOpenAvBuyP) +
-                ", " + to_string(cSpd.cLegs[i].dOpenAvSellP) +
-                ", " + to_string(cSpd.cLegs[i].dTickSize) +
-                ", " + to_string(cSpd.cLegs[i].dPointValue) +
-                ", " + to_string(cSpd.cLegs[i].dSettleP) +
-                ", '" + to_string(cSpd.cLegs[i].dBidP) + "'" +
-                ", '" + to_string(cSpd.cLegs[i].dAskP) + "'" +
-                ", '" + to_string(cSpd.cLegs[i].iBidQ) + "'" +
-                ", '" + to_string(cSpd.cLegs[i].iAskQ) + "'" +
+                ", " + std::to_string(i) +
+                ", " + std::to_string(cSpd.cLegs[i].dMaP) +
+                ", " + std::to_string(cSpd.cLegs[i].dRealMaP) +
+                ", " + std::to_string(cSpd.cLegs[i].iTotalBuyQty) +
+                ", " + std::to_string(cSpd.cLegs[i].iTotalSellQty) +
+                ", " + std::to_string(cSpd.cLegs[i].dAvBuyPrice) +
+                ", " + std::to_string(cSpd.cLegs[i].dAvSellPrice) +
+                ", " + std::to_string(cSpd.cLegs[i].iOpenBuyQ) +
+                ", " + std::to_string( cSpd.cLegs[i].iOpenSellQ) +
+                ", " + std::to_string(cSpd.cLegs[i].dOpenAvBuyP) +
+                ", " + std::to_string(cSpd.cLegs[i].dOpenAvSellP) +
+                ", " + std::to_string(cSpd.cLegs[i].dTickSize) +
+                ", " + std::to_string(cSpd.cLegs[i].dPointValue) +
+                ", " + std::to_string(cSpd.cLegs[i].dSettleP) +
+                ", '" + std::to_string(cSpd.cLegs[i].dBidP) + "'" +
+                ", '" + std::to_string(cSpd.cLegs[i].dAskP) + "'" +
+                ", '" + std::to_string(cSpd.cLegs[i].iBidQ) + "'" +
+                ", '" + std::to_string(cSpd.cLegs[i].iAskQ) + "'" +
                 ", '" + cSpdAlgo->ConvertSaveTpToString(eSaveTp) + "'" +
                 ")";
             DBG->LogPrint(0, sCmd);
@@ -876,7 +876,7 @@ bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, vector<EntryInf
             sCmd = "insert into ZTrader_PositionEntry "
                 "(SpdName,Entry,Hold,SaveTp) values("
                 "'" + cSpd.sSpdName + "'"
-                ", " + to_string(lEntryInfo[i].iEntry) +
+                ", " + std::to_string(lEntryInfo[i].iEntry) +
                 ", '" + cCmm->arrayToString(lEntryInfo[i].iHold, cSpd.cLegs.size()) + "'" +
                 ", '" + cSpdAlgo->ConvertSaveTpToString(eSaveTp) + "'"
                 ")";
@@ -888,17 +888,17 @@ bool DBSQLHandler::SavePosition(Spread& cSpd, Setting& cSetting, vector<EntryInf
         disconnectDatabase(hEnv, hDbc, hStmt);
         return true;
     }
-    catch (const exception& e)
-    { DBG->LogPrintErr("DatabseaHandler::SavePosition():" + string(e.what())); }
+    catch (const std::exception& e)
+    { DBG->LogPrintErr("DatabseaHandler::SavePosition():" + std::string(e.what())); }
     return false;
 }
 
     // Rcd: Fill, SpdFill, CycleInfo
-bool DBSQLHandler::InsertRcds(vector<FillObj>& lFills, vector<SpdFillObj>& lSpdFills, vector<CycleInfo>& lCycleInfo, vector<Statistics>& lStatistics)
+bool DBSQLHandler::InsertRcds(std::vector<FillObj>& lFills, std::vector<SpdFillObj>& lSpdFills, std::vector<CycleInfo>& lCycleInfo, std::vector<Statistics>& lStatistics)
 { 
     try
     {
-        string sCmd = "";
+        std::string sCmd = "";
         SQLHENV hEnv = nullptr;
         SQLHDBC hDbc = connectToDatabase(hEnv);
         SQLHSTMT hStmt = nullptr;
@@ -911,8 +911,8 @@ bool DBSQLHandler::InsertRcds(vector<FillObj>& lFills, vector<SpdFillObj>& lSpdF
                     "VALUES('" + cFill.sSpreadName + "'" +
                     ", '" + cFill.sExchange + "'" +
                     ", '" + cCmm->timeToString(cFill.cFillTime) + "'" +
-                    ", " + to_string(cFill.iFilledQty) +
-                    ", " +  to_string(cFill.dPrice) +
+                    ", " + std::to_string(cFill.iFilledQty) +
+                    ", " +  std::to_string(cFill.dPrice) +
                     ", '" + cFill.sProduct + "'" +
                     ", '" + cFill.sContract + "'" +
                     ", '" + cFill.sSiteKey + "'" +
@@ -928,14 +928,14 @@ bool DBSQLHandler::InsertRcds(vector<FillObj>& lFills, vector<SpdFillObj>& lSpdF
         if (lSpdFills.size() > 0)
             for(SpdFillObj cSpdFill : lSpdFills)
             {
-                string sCmd = "INSERT INTO ZTC_SpdFill (SpdName, FillTime, Qty, Price, Entry, OdrNt, ExpectPrc) "
+                std::string sCmd = "INSERT INTO ZTC_SpdFill (SpdName, FillTime, Qty, Price, Entry, OdrNt, ExpectPrc) "
                     "VALUES('" + cSpdFill.sSpdName + "'" 
                     ", '" + cCmm->timeToString(cSpdFill.cTime) + "'" 
-                    ", " + to_string(cSpdFill.dQty) +
-                    ", " + to_string(cSpdFill.dAvSpdPrice) +
-                    ", " + to_string(cSpdFill.iEntry) +
+                    ", " + std::to_string(cSpdFill.dQty) +
+                    ", " + std::to_string(cSpdFill.dAvSpdPrice) +
+                    ", " + std::to_string(cSpdFill.iEntry) +
                     ", '" + cSpdAlgo->odrTpToString(cSpdFill.eOdrTp) + "'" 
-                    ", " + to_string(cSpdFill.dExpectSpdPrc) +
+                    ", " + std::to_string(cSpdFill.dExpectSpdPrc) +
                     ")";
                 DBG->LogPrint(0, "INFO: " + sCmd);
                 hStmt=executeStatement(hDbc, sCmd);
@@ -947,8 +947,8 @@ bool DBSQLHandler::InsertRcds(vector<FillObj>& lFills, vector<SpdFillObj>& lSpdF
         if (lCycleInfo.size() > 0)
             for(CycleInfo cCycleInfo : lCycleInfo)
             {
-                string sQty = cCmm->arrayToString(cCycleInfo.iQty, cCycleInfo.iLegN);    
-                string sCmd = "INSERT INTO ZTC_CycleInfo (SpdName, Exchange, StartTime, EndTime, Account, ManualFlattenFlag, Qty, RealPL, TransCost, Slippage, CycleNo, LegN) "
+                std::string sQty = cCmm->arrayToString(cCycleInfo.iQty, cCycleInfo.iLegN);    
+                std::string sCmd = "INSERT INTO ZTC_CycleInfo (SpdName, Exchange, StartTime, EndTime, Account, ManualFlattenFlag, Qty, RealPL, TransCost, Slippage, CycleNo, LegN) "
                     "VALUES('" + cCycleInfo.sSpdName + "'" +
                     ", '" + cCycleInfo.sExchange + "'" +
                     ", '" + cCmm->timeToString(cCycleInfo.cStartTime) + "'" +
@@ -956,11 +956,11 @@ bool DBSQLHandler::InsertRcds(vector<FillObj>& lFills, vector<SpdFillObj>& lSpdF
                         ", '" + cCycleInfo.sAccount + "'" +
                         ", '" + cCmm->boolToString(cCycleInfo.bManualFlattenFlag) + "'" +
                         ", '" + sQty + "'" +
-                        ", " + to_string(cCycleInfo.dRealPL) +
-                        ", " + to_string(cCycleInfo.dTransCost) +
-                        ", " + to_string(cCycleInfo.dSlippage) +
-                        ", " + to_string(cCycleInfo.iCycleNo) +
-                        ", " + to_string(cCycleInfo.iLegN) + ")";
+                        ", " + std::to_string(cCycleInfo.dRealPL) +
+                        ", " + std::to_string(cCycleInfo.dTransCost) +
+                        ", " + std::to_string(cCycleInfo.dSlippage) +
+                        ", " + std::to_string(cCycleInfo.iCycleNo) +
+                        ", " + std::to_string(cCycleInfo.iLegN) + ")";
                 DBG->LogPrint(0, "INFO: " + sCmd);
                 hStmt=executeStatement(hDbc, sCmd);
                 if(hStmt == nullptr){DBG->LogPrintErr("InsertRcds()::Fail"); return false;}
@@ -970,19 +970,19 @@ bool DBSQLHandler::InsertRcds(vector<FillObj>& lFills, vector<SpdFillObj>& lSpdF
             // Statistics
             for(Statistics cSt : lStatistics)
             {
-                string sCmd = "INSERT INTO ZTC_Statistics (SpdName, Product, RcdDate, WLeg, HedgeNum, AvHedgeDuration, DepthMsgNum, FillNum, OdrUpdateMsgNum, OdrSentMsgNum, OdrDelMsgNum, OdrUpdateFailNum) ";
+                std::string sCmd = "INSERT INTO ZTC_Statistics (SpdName, Product, RcdDate, WLeg, HedgeNum, AvHedgeDuration, DepthMsgNum, FillNum, OdrUpdateMsgNum, OdrSentMsgNum, OdrDelMsgNum, OdrUpdateFailNum) ";
                 sCmd += "VALUES('" + cSt.sSpdName + "'" +
                     ", '" + cSt.sProduct + "'" +
                     ", '" + cCmm->timeToString(cSt.cRcdDate) + "'" +
-                    ", " + to_string(cSt.iWLeg) +
-                    ", " + to_string(cSt.iHedgeNum) +
-                    ", " + to_string(cSt.dAvHedgeDuration) +
-                    ", " + to_string(cSt.iDepthMsgNum) +
-                    ", " + to_string(cSt.iFillNum) +
-                    ", " + to_string(cSt.iOdrUpdateMsgNum) +
-                    ", " + to_string(cSt.iOdrSentMsgNum) +
-                    ", " + to_string(cSt.iOdrDelMsgNum) +
-                    ", " + to_string(cSt.iOdrUpdateFailNum) + ")";
+                    ", " + std::to_string(cSt.iWLeg) +
+                    ", " + std::to_string(cSt.iHedgeNum) +
+                    ", " + std::to_string(cSt.dAvHedgeDuration) +
+                    ", " + std::to_string(cSt.iDepthMsgNum) +
+                    ", " + std::to_string(cSt.iFillNum) +
+                    ", " + std::to_string(cSt.iOdrUpdateMsgNum) +
+                    ", " + std::to_string(cSt.iOdrSentMsgNum) +
+                    ", " + std::to_string(cSt.iOdrDelMsgNum) +
+                    ", " + std::to_string(cSt.iOdrUpdateFailNum) + ")";
                 DBG->LogPrint(0, "INFO: " + sCmd);
                 hStmt=executeStatement(hDbc, sCmd);
                 if(hStmt == nullptr){DBG->LogPrintErr("InsertRcds()::Fail"); return false;}
@@ -992,15 +992,15 @@ bool DBSQLHandler::InsertRcds(vector<FillObj>& lFills, vector<SpdFillObj>& lSpdF
             disconnectDatabase(hEnv, hDbc, hStmt);
             return true;
         }
-        catch (const exception& e)
-        { DBG->LogPrintErr("InsertRcds(): " + string(e.what())); }
+        catch (const std::exception& e)
+        { DBG->LogPrintErr("InsertRcds(): " + std::string(e.what())); }
         return false;
     }
     
     
-time_t DBSQLHandler::RetrievePosition(const string& sSpdName, Spread& cSpd, Setting& cSetting, vector<EntryInfo>& lEntryInfo, OdrHdlPara cOdrHdlPara, SaveTp eSaveTp)
+time_t DBSQLHandler::RetrievePosition(const std::string& sSpdName, Spread& cSpd, Setting& cSetting, std::vector<EntryInfo>& lEntryInfo, OdrHdlPara cOdrHdlPara, SaveTp eSaveTp)
 {
-    string sCmd = "";
+    std::string sCmd = "";
     time_t cSaveTime = 0;    
     SQLCHAR sVal[1024];
     SQLLEN vL; 
@@ -1087,10 +1087,10 @@ time_t DBSQLHandler::RetrievePosition(const string& sSpdName, Spread& cSpd, Sett
                 SQLGetData(hStmt, 15, SQL_C_DOUBLE, &cSpd.cLegs[iLegId].dPointValue, 0, NULL);  
                 SQLGetData(hStmt, 16, SQL_C_DOUBLE, &cSpd.cLegs[iLegId].dSettleP, 0, NULL);
 
-                SQLGetData(hStmt, 17, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].dBidP = stod(reinterpret_cast<char*>(sVal)); 
-                SQLGetData(hStmt, 18, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].dAskP = stod(reinterpret_cast<char*>(sVal)); 
-                SQLGetData(hStmt, 19, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].iBidQ = stoi(reinterpret_cast<char*>(sVal)); 
-                SQLGetData(hStmt, 20, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].iAskQ = stoi(reinterpret_cast<char*>(sVal)); 
+                SQLGetData(hStmt, 17, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].dBidP = std::stod(reinterpret_cast<char*>(sVal)); 
+                SQLGetData(hStmt, 18, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].dAskP = std::stod(reinterpret_cast<char*>(sVal)); 
+                SQLGetData(hStmt, 19, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].iBidQ = std::stoi(reinterpret_cast<char*>(sVal)); 
+                SQLGetData(hStmt, 20, SQL_C_CHAR, sVal, sizeof(sVal), &vL); if (vL != SQL_NULL_DATA) cSpd.cLegs[iLegId].iAskQ = std::stoi(reinterpret_cast<char*>(sVal)); 
             }
         }
 
@@ -1103,25 +1103,25 @@ time_t DBSQLHandler::RetrievePosition(const string& sSpdName, Spread& cSpd, Sett
         while (SQLFetch(hStmt) == SQL_SUCCESS) 
         {
             int iEntry;
-            string sHold;
+            std::string sHold;
             SQLGetData(hStmt, 1, SQL_C_SLONG, &iEntry, 0, NULL);
             SQLGetData(hStmt, 2, SQL_C_CHAR, sVal, sizeof(sVal), &vL); 
             if (vL != SQL_NULL_DATA) sHold = reinterpret_cast<char*>(sVal); 
-            vector<string> sH = cCmm->splitString(sHold, "|");              
+            std::vector<std::string> sH = cCmm->splitString(sHold, "|");              
             for (int i = 0; i < 2 * cSpd.iMaxEntry; i++)
             {
                 if (lEntryInfo[i].iEntry == iEntry)
                 {
                     for (int iLegId = 0; iLegId < iLegN; iLegId++)
-                        lEntryInfo[i].iHold[iLegId] = stoi(sH[iLegId]);
+                        lEntryInfo[i].iHold[iLegId] = std::stoi(sH[iLegId]);
                 }
             }
         }
         disconnectDatabase(hEnv, hDbc, hStmt);             
         return cSaveTime;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("DatabseaHandler::RetrievePosition():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("DatabseaHandler::RetrievePosition():" + std::string(cE.what())); }
     return 0;
 }      
 

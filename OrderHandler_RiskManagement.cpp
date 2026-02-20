@@ -23,8 +23,8 @@ void OrderHandler::InCycleExitCheck()
                 break;
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("InCycleExitCheck():" + string(cE.what()) ); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("InCycleExitCheck():" + std::string(cE.what()) ); }
 }
 
 void OrderHandler::InCycleLargeOpenLossCheck()
@@ -43,19 +43,19 @@ void OrderHandler::InCycleLargeOpenLossCheck()
             SetPauseFlag(true);
             SetWarnEvent(WarnEvent::LargeOpenLoss);
             //StopInitOrder("LargeOpenLoss", true, WarnEvent::LargeOpenLoss);              
-            DBG->LogPrint(0, "INFO: InCycleLargeOpenLossCheck, LargeOpenLoss, dCycleOpenPL=" + to_string(round(cSpread.dCycleOpenPL))
-                + ", dCycleClosedPL=" + to_string(cSpread.dCycleClosedPL)
-                + ", dOpenLossLimit=" + to_string(cSpread.dOpenLossLimit)
-                + ", dRiskLimitMult=" + to_string(cSpread.dRiskLimitMult)
-                + ", dLossLimitMult=" + to_string(cSpread.dLossLimitMult)
-                + ", dSpdP=" + to_string(cSpread.dSpdP)
-                + ", dMaP=" + to_string(cSpread.GetSpdMaP())
-                + ", iEntrySign=" + to_string(cExitPool.iEntrySign)
+            DBG->LogPrint(0, "INFO: InCycleLargeOpenLossCheck, LargeOpenLoss, dCycleOpenPL=" + std::to_string(round(cSpread.dCycleOpenPL))
+                + ", dCycleClosedPL=" + std::to_string(cSpread.dCycleClosedPL)
+                + ", dOpenLossLimit=" + std::to_string(cSpread.dOpenLossLimit)
+                + ", dRiskLimitMult=" + std::to_string(cSpread.dRiskLimitMult)
+                + ", dLossLimitMult=" + std::to_string(cSpread.dLossLimitMult)
+                + ", dSpdP=" + std::to_string(cSpread.dSpdP)
+                + ", dMaP=" + std::to_string(cSpread.GetSpdMaP())
+                + ", iEntrySign=" + std::to_string(cExitPool.iEntrySign)
                 + ", iHoldNum=" + cCmm->arrayToString(iHoldNum, iLegN));
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("InCycleLargeOpenLossCheck():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("InCycleLargeOpenLossCheck():" + std::string(cE.what())); }
 }
 
 // Macro: Total process P/L and bad cycle number check
@@ -90,9 +90,9 @@ void OrderHandler::MacroRiskCheck()
                 if (abs(iHoldNum[i]) > abs(cSetting.iMaxSpdPosition * cSpread.cLegs[i].iRatio))
                 {
                     StopAllTrading("SafeGuard Position Check Fail", true);
-                    DBG->LogPrintErr("Manual Position Check failed on LegId=" + to_string(i) +
-                        ", iHoldNum=" + to_string(iHoldNum[i]) + ", ManualMaxPosition=" + to_string(cSetting.iMaxSpdPosition) +
-                        ", Ratio=" + to_string(cSpread.cLegs[i].iRatio));
+                    DBG->LogPrintErr("Manual Position Check failed on LegId=" + std::to_string(i) +
+                        ", iHoldNum=" + std::to_string(iHoldNum[i]) + ", ManualMaxPosition=" + std::to_string(cSetting.iMaxSpdPosition) +
+                        ", Ratio=" + std::to_string(cSpread.cLegs[i].iRatio));
                     return;
                 }
             }
@@ -106,14 +106,14 @@ void OrderHandler::MacroRiskCheck()
                     StopInitOrder("Safeguard Loss Limit Reached 2");
                     SetWarnEvent(WarnEvent::LargeOpenLoss);
                     SetPauseFlag(true);
-                    DBG->LogPrint(0, "StopInit: Total Loss is abnormally high!!!! dMaxTotalLoss=" + to_string(cSetting.dMaxTotalLoss)
-                            + ", dTotalPL=" + to_string(dTotalPL));
+                    DBG->LogPrint(0, "StopInit: Total Loss is abnormally high!!!! dMaxTotalLoss=" + std::to_string(cSetting.dMaxTotalLoss)
+                            + ", dTotalPL=" + std::to_string(dTotalPL));
                 }
             }
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("MacroRiskCheck():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("MacroRiskCheck():" + std::string(cE.what())); }
 }
 
 void OrderHandler::MaxEntryCheck()
@@ -133,10 +133,10 @@ void OrderHandler::MaxEntryCheck()
         //
         int iMaxE = (int)round(cSpread.dRiskLimit / cSpread.dDeviation / cSpread.dRiskLimitMult / dSpdPV);
         if (iMaxE != cSpread.iMaxEntry)
-            StopInitOrder("CorrectMaxE=" + iMaxE);
+            StopInitOrder("CorrectMaxE=" + std::to_string(iMaxE));
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("MaxEntryCheck:" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("MaxEntryCheck:" + std::string(cE.what())); }
 }
 
 // adjust the entry number 
@@ -154,7 +154,7 @@ void OrderHandler::EntryNumAdjustOnRiskLimit()
         if (0 == dSpdPV) return;
 
         // available credit should never be less than zero
-        double dAvailCredit = min(cSpread.dRiskLimit - dLossFromPeak, cSpread.dRiskLimit);
+        double dAvailCredit = std::min(cSpread.dRiskLimit - dLossFromPeak, cSpread.dRiskLimit);
         if (cSpread.dCyclePotentialPL < 0)
             dAvailCredit = dAvailCredit - abs(cSpread.dCyclePotentialPL);
         if (dAvailCredit < 0)
@@ -162,16 +162,16 @@ void OrderHandler::EntryNumAdjustOnRiskLimit()
             if (eOdrHdlStat == OdrHdlStat::WorkInit)
             {
                 StopInitOrder("Loss limit reached");
-                string sDespString = "Loss limit is reached. dTodayMaxProfit=" + to_string(round(cSpread.dTodayMaxProfit*1e2)/1e2) +
-                    ", dLossFromPeak=" + to_string(round(dLossFromPeak*1e2)/1e2) +
-                    ", dRiskLimit=" + to_string(cSpread.dRiskLimit) +
-                    ", dAvailCredit=" + to_string(dAvailCredit);
+                std::string sDespString = "Loss limit is reached. dTodayMaxProfit=" + std::to_string(round(cSpread.dTodayMaxProfit*1e2)/1e2) +
+                    ", dLossFromPeak=" + std::to_string(round(dLossFromPeak*1e2)/1e2) +
+                    ", dRiskLimit=" + std::to_string(cSpread.dRiskLimit) +
+                    ", dAvailCredit=" + std::to_string(dAvailCredit);
                 DBG->LogPrint(0, sDespString);
             }
         }
 
         // change entry number: iEntryNum will be non-negative          
-        int iEntryNum = (int)round(max((double)0, dAvailCredit) / (cSpread.dDeviation * cSpread.dRiskLimitMult) / dSpdPV);
+        int iEntryNum = (int)round(std::max((double)0, dAvailCredit) / (cSpread.dDeviation * cSpread.dRiskLimitMult) / dSpdPV);
         int iOldEntryNum = GetValidEntryNum();
         if (iEntryNum != iOldEntryNum)
         {
@@ -180,8 +180,8 @@ void OrderHandler::EntryNumAdjustOnRiskLimit()
                 if (eOdrHdlStat == OdrHdlStat::WorkInit)
                 {
                     StopInitOrder("EntryNum is Wrong");
-                    DBG->LogPrintErr("EntryNumAdjustOnRiskLimit(): iEntryNum out of range. dRiskLimit=" + to_string(cSpread.dRiskLimit)
-                        + ", iEntryNum=" + to_string(iEntryNum));
+                    DBG->LogPrintErr("EntryNumAdjustOnRiskLimit(): iEntryNum out of range. dRiskLimit=" + std::to_string(cSpread.dRiskLimit)
+                        + ", iEntryNum=" + std::to_string(iEntryNum));
                 }
                 return;
             }
@@ -193,13 +193,13 @@ void OrderHandler::EntryNumAdjustOnRiskLimit()
                 else
                     lEntryInfo[i].bEntryValid = false;
             }
-            DBG->LogPrint(0, "INFO: entry number change from " + to_string(iOldEntryNum) + " to " + to_string(iEntryNum)
-                + ", dTodayMaxProfit=" + to_string(cSpread.dTodayMaxProfit)
-                + ", dLossFromPeak=" + to_string(dLossFromPeak)
-                + ", dRiskLimit=" + to_string(cSpread.dRiskLimit)
-                + ", dAvailCredit=" + to_string(dAvailCredit)
-                + ", dSpdPV=" + to_string(dSpdPV)
-                + ", iEntryNum=" + to_string(iEntryNum));
+            DBG->LogPrint(0, "INFO: entry number change from " + std::to_string(iOldEntryNum) + " to " + std::to_string(iEntryNum)
+                + ", dTodayMaxProfit=" + std::to_string(cSpread.dTodayMaxProfit)
+                + ", dLossFromPeak=" + std::to_string(dLossFromPeak)
+                + ", dRiskLimit=" + std::to_string(cSpread.dRiskLimit)
+                + ", dAvailCredit=" + std::to_string(dAvailCredit)
+                + ", dSpdPV=" + std::to_string(dSpdPV)
+                + ", iEntryNum=" + std::to_string(iEntryNum));
 
             EntryNumUpdateEvent cEntryNumUpdateEvent;
             cEntryNumUpdateEvent.sSpdName = cSpread.sSpdName;
@@ -250,8 +250,8 @@ void OrderHandler::EntryNumAdjustOnRiskLimit()
             }
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("EntryNumAdjustOnRiskLimit():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("EntryNumAdjustOnRiskLimit():" + std::string(cE.what())); }
 }
 
 // System: Holding Check
@@ -270,18 +270,18 @@ bool OrderHandler::PositionCheck(bool bDbgEnabled)
         // check holding
         if (abs(iHoldNum[i]) > abs(iMaxHolding * cSpread.cLegs[i].iRatio))
         {
-            DBG->LogPrintErr("Total Holding Check Fail!! LegId" + to_string(i) +
-                ", iMaxHolding=" + to_string(iMaxHolding) +
-                ", iHoldNum=" + to_string(iHoldNum[i]) +
-                ", iRatio=" + to_string(cSpread.cLegs[i].iRatio));
+            DBG->LogPrintErr("Total Holding Check Fail!! LegId" + std::to_string(i) +
+                ", iMaxHolding=" + std::to_string(iMaxHolding) +
+                ", iHoldNum=" + std::to_string(iHoldNum[i]) +
+                ", iRatio=" + std::to_string(cSpread.cLegs[i].iRatio));
             return false;
         }
         else if (true == bDbgEnabled)
         {
-            DBG->LogPrint(0, "Total Holding Check Passed. LegId" + to_string(i) +
-                ", iMaxHolding=" + to_string(iMaxHolding) +
-                ", iHoldNum=" + to_string(iHoldNum[i]) +
-                ", iRatio=" + to_string(cSpread.cLegs[i].iRatio));
+            DBG->LogPrint(0, "Total Holding Check Passed. LegId" + std::to_string(i) +
+                ", iMaxHolding=" + std::to_string(iMaxHolding) +
+                ", iHoldNum=" + std::to_string(iHoldNum[i]) +
+                ", iRatio=" + std::to_string(cSpread.cLegs[i].iRatio));
         }
     }
 
@@ -294,21 +294,21 @@ bool OrderHandler::PositionCheck(bool bDbgEnabled)
             iMaxEntryHold = abs(lEntryInfo[iEId].iSpdQty * cSpread.cLegs[iLeg].iRatio);
             if (abs(lEntryInfo[iEId].iHold[iLeg]) > iMaxEntryHold)
             {
-                DBG->LogPrintErr("Holding on Entry is out of range! iOId=" + to_string(iEId) +
-                    ", LegId=" + to_string(iLeg) + ", iMaxE=" + to_string(cSpread.iMaxEntry) +
-                    ", iLegN=" + to_string(iLegN) + ", iMaxEntryHold=" + to_string(iMaxEntryHold) +
-                    ", iHoldQ=" + to_string(lEntryInfo[iEId].iHold[iLeg]) +
-                    ", iSpdQty=" + to_string(lEntryInfo[iEId].iSpdQty));
+                DBG->LogPrintErr("Holding on Entry is out of range! iOId=" + std::to_string(iEId) +
+                    ", LegId=" + std::to_string(iLeg) + ", iMaxE=" + std::to_string(cSpread.iMaxEntry) +
+                    ", iLegN=" + std::to_string(iLegN) + ", iMaxEntryHold=" + std::to_string(iMaxEntryHold) +
+                    ", iHoldQ=" + std::to_string(lEntryInfo[iEId].iHold[iLeg]) +
+                    ", iSpdQty=" + std::to_string(lEntryInfo[iEId].iSpdQty));
                 ShowEntryInfo();
                 return false;
             }
             else if (true == bDbgEnabled)
             {
-                DBG->LogPrint(0, "Entry Holding Passed: iEntry=" + to_string(lEntryInfo[iEId].iEntry) +
-                    ", LegId=" + to_string(iLeg) + ", iMaxE=" + to_string(cSpread.iMaxEntry) +
-                    ", iLegN=" + to_string(iLegN) + ", iMaxEntryHold=" + to_string(iMaxEntryHold) +
-                    ", iHoldQ=" + to_string(lEntryInfo[iEId].iHold[iLeg]) +
-                    ", iSpdQty=" + to_string(lEntryInfo[iEId].iSpdQty));
+                DBG->LogPrint(0, "Entry Holding Passed: iEntry=" + std::to_string(lEntryInfo[iEId].iEntry) +
+                    ", LegId=" + std::to_string(iLeg) + ", iMaxE=" + std::to_string(cSpread.iMaxEntry) +
+                    ", iLegN=" + std::to_string(iLegN) + ", iMaxEntryHold=" + std::to_string(iMaxEntryHold) +
+                    ", iHoldQ=" + std::to_string(lEntryInfo[iEId].iHold[iLeg]) +
+                    ", iSpdQty=" + std::to_string(lEntryInfo[iEId].iSpdQty));
             }
         }
     }
@@ -332,9 +332,9 @@ bool OrderHandler::OrderSizeCheck(SpdOdr& cSpdOdr)
             case OdrTp::InitOdr:
                 if (abs(cSpdOdr.iOdrQ) > abs(lEntryInfo[iEId].iSpdQty * cSpread.cLegs[iLegId].iRatio))
                 {
-                    DBG->LogPrintErr("Auto Init Order Size Check Failed: LegId=" + to_string(iLegId) + ", OrderSize=" + to_string(cSpdOdr.iOdrQ) +
-                        ", iEntry=" +to_string( cSpdOdr.iEntry) + ", iOId=" + to_string(iEId) + ", SpdQty=" + to_string(lEntryInfo[iEId].iSpdQty) +
-                        ", iRatio=" + to_string(cSpread.cLegs[iLegId].iRatio) + ", eOdrNt=" + cSpdAlgo->odrTpToString(cSpdOdr.eOdrTp));
+                    DBG->LogPrintErr("Auto Init Order Size Check Failed: LegId=" + std::to_string(iLegId) + ", OrderSize=" + std::to_string(cSpdOdr.iOdrQ) +
+                        ", iEntry=" +std::to_string( cSpdOdr.iEntry) + ", iOId=" + std::to_string(iEId) + ", SpdQty=" + std::to_string(lEntryInfo[iEId].iSpdQty) +
+                        ", iRatio=" + std::to_string(cSpread.cLegs[iLegId].iRatio) + ", eOdrNt=" + cSpdAlgo->odrTpToString(cSpdOdr.eOdrTp));
                     return false;
                 }
                 break;
@@ -344,9 +344,9 @@ bool OrderHandler::OrderSizeCheck(SpdOdr& cSpdOdr)
                     iMaxSpdOdr += abs(lEntryInfo[i].iSpdQty);
                 if (abs(cSpdOdr.iOdrQ) > abs(iMaxSpdOdr * cSpread.cLegs[iLegId].iRatio))
                 {
-                    DBG->LogPrintErr("Auto Exit Order Size Check Failed: LegId=" +  to_string(iLegId) + ", OrderSize=" +  to_string(cSpdOdr.iOdrQ) +
-                        ", iEntry=" +  to_string(cSpdOdr.iEntry) + ", iEId=" +  to_string(iEId) + ", SpdQty=" +  to_string(lEntryInfo[iEId].iSpdQty) +
-                        ", iRatio=" +  to_string(cSpread.cLegs[iLegId].iRatio) + ", eOdrNt=" + cSpdAlgo->odrTpToString(cSpdOdr.eOdrTp));
+                    DBG->LogPrintErr("Auto Exit Order Size Check Failed: LegId=" +  std::to_string(iLegId) + ", OrderSize=" +  std::to_string(cSpdOdr.iOdrQ) +
+                        ", iEntry=" +  std::to_string(cSpdOdr.iEntry) + ", iEId=" +  std::to_string(iEId) + ", SpdQty=" +  std::to_string(lEntryInfo[iEId].iSpdQty) +
+                        ", iRatio=" +  std::to_string(cSpread.cLegs[iLegId].iRatio) + ", eOdrNt=" + cSpdAlgo->odrTpToString(cSpdOdr.eOdrTp));
                     return false;
                 }
                 break;
@@ -363,17 +363,17 @@ bool OrderHandler::OrderSizeCheck(SpdOdr& cSpdOdr)
         {
             if (abs(cSpdOdr.iOdrQ) > abs(cSetting.iMaxSpdOdrSize * cSpread.cLegs[iLegId].iRatio))
             {
-                DBG->LogPrintErr("Manual Exit Order Size Check Failed: LegId=" +  to_string(iLegId) + ", OrderSize=" +  to_string(cSpdOdr.iOdrQ) +
-                        ", iEntry=" + to_string(cSpdOdr.iEntry) + ", iEId=" + to_string(iEId) + ", SpdQty=" + to_string(lEntryInfo[iEId].iSpdQty) +
-                        ", iRatio=" + to_string(cSpread.cLegs[iLegId].iRatio )+ ", eOdrNt=" + cSpdAlgo->odrTpToString(cSpdOdr.eOdrTp) + ", iMaxSpdOdrSize=" + to_string(cSetting.iMaxSpdOdrSize));
+                DBG->LogPrintErr("Manual Exit Order Size Check Failed: LegId=" + std::to_string(iLegId) + ", OrderSize=" +  std::to_string(cSpdOdr.iOdrQ) +
+                        ", iEntry=" + std::to_string(cSpdOdr.iEntry) + ", iEId=" + std::to_string(iEId) + ", SpdQty=" + std::to_string(lEntryInfo[iEId].iSpdQty) +
+                        ", iRatio=" + std::to_string(cSpread.cLegs[iLegId].iRatio )+ ", eOdrNt=" + cSpdAlgo->odrTpToString(cSpdOdr.eOdrTp) + ", iMaxSpdOdrSize=" + std::to_string(cSetting.iMaxSpdOdrSize));
                 return false;
             }
         }
 
         return true;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("OrderSizeCheck(): " + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("OrderSizeCheck(): " + std::string(cE.what())); }
 
     return false;
 }
@@ -394,13 +394,13 @@ void OrderHandler::DailyPriceLimitCheck()
             if ((cSpread.cLegs[i].dBidP <= (cSpread.cLegs[i].dSettleP - cSpread.cLegs[i].dDailyLimit))
                 || (cSpread.cLegs[i].dAskP >= (cSpread.cLegs[i].dSettleP + cSpread.cLegs[i].dDailyLimit)))
             {
-                string sStr = "DailyLimitReached: SpreadName=" + cSpread.sSpdName +
-                    ", LegId=" + to_string(i) +
+                std::string sStr = "DailyLimitReached: SpreadName=" + cSpread.sSpdName +
+                    ", LegId=" + std::to_string(i) +
                     ", Product=" + cSpread.cLegs[i].sProduct +
-                    ", BidP=" + to_string(cSpread.cLegs[i].dBidP) +
-                    ", AskP=" + to_string(cSpread.cLegs[i].dAskP) +
-                    ", dDailyLimit=" + to_string(cSpread.cLegs[i].dDailyLimit) +
-                    ", dSettleP=" + to_string(cSpread.cLegs[i].dSettleP);
+                    ", BidP=" + std::to_string(cSpread.cLegs[i].dBidP) +
+                    ", AskP=" + std::to_string(cSpread.cLegs[i].dAskP) +
+                    ", dDailyLimit=" + std::to_string(cSpread.cLegs[i].dDailyLimit) +
+                    ", dSettleP=" + std::to_string(cSpread.cLegs[i].dSettleP);
                 SetPauseFlag(true);
                 SetWarnEvent(WarnEvent::DailyLimitReached);
                 StopInitOrder("DailyLimitReached");                       
@@ -408,8 +408,8 @@ void OrderHandler::DailyPriceLimitCheck()
             }
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("DailyPriceLimitCheck():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("DailyPriceLimitCheck():" + std::string(cE.what())); }
 }
 
 // System: UnliquidCheck
@@ -432,8 +432,8 @@ void OrderHandler::IlliquidCheck()
             if (iIlliquidCounter > 0)
             {
                 iIlliquidCounter = 0;
-                DBG->LogPrint(0, "INFO: Market become liquid again, Ask=" + to_string(cSpread.cLegs[iLegId].dAskP)
-                    + ", Bid=" + to_string(cSpread.cLegs[iLegId].dBidP));
+                DBG->LogPrint(0, "INFO: Market become liquid again, Ask=" + std::to_string(cSpread.cLegs[iLegId].dAskP)
+                    + ", Bid=" + std::to_string(cSpread.cLegs[iLegId].dBidP));
             }
             return;
         }
@@ -441,16 +441,16 @@ void OrderHandler::IlliquidCheck()
         iIlliquidCounter++;
         if (iIlliquidCounter == 1)
         {
-            DBG->LogPrint(0, "INFO: Market become illiquid, LegId=" + to_string(iLegId)
-                + ", Ask=" + to_string(cSpread.cLegs[iLegId].dAskP)
-                + ", Bid=" + to_string(cSpread.cLegs[iLegId].dBidP));
+            DBG->LogPrint(0, "INFO: Market become illiquid, LegId=" + std::to_string(iLegId)
+                + ", Ask=" + std::to_string(cSpread.cLegs[iLegId].dAskP)
+                + ", Bid=" + std::to_string(cSpread.cLegs[iLegId].dBidP));
         }
         else if (iIlliquidCounter <= cSpread.dOutRangeDelTimer)
         {
-            DBG->LogPrint(0, "INFO: Market still illiquid, LegId=" + to_string(iLegId)
-                + ", Ask=" + to_string(cSpread.cLegs[iLegId].dAskP)
-                + ", Bid=" + to_string(cSpread.cLegs[iLegId].dBidP)
-                + ", iIlliquidCounter=" + to_string(iIlliquidCounter));
+            DBG->LogPrint(0, "INFO: Market still illiquid, LegId=" + std::to_string(iLegId)
+                + ", Ask=" + std::to_string(cSpread.cLegs[iLegId].dAskP)
+                + ", Bid=" + std::to_string(cSpread.cLegs[iLegId].dBidP)
+                + ", iIlliquidCounter=" + std::to_string(iIlliquidCounter));
         }
         else if (IsThereAnyWorkingInitOdr() == true)
         {
@@ -458,8 +458,8 @@ void OrderHandler::IlliquidCheck()
             DeleteAllInitWorkLegOdrInDelayMode();
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("IlliquidCheck():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("IlliquidCheck():" + std::string(cE.what())); }
 }
 
 // System: Sign Check
@@ -487,12 +487,12 @@ bool OrderHandler::FillSignCheck(FillObj& cFillObj)
         }
         return true;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("FillSignCheck(): " + string(cE.what())); return false; }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("FillSignCheck(): " + std::string(cE.what())); return false; }
 }
 
 // System: stop all tarding
-void OrderHandler::StopAllTrading(const string& sDespString, bool bSetEvent)
+void OrderHandler::StopAllTrading(const std::string& sDespString, bool bSetEvent)
 {
     DBG->LogPrint(0, "INFO: StopAllTrading(): " + sDespString);
 
@@ -508,7 +508,7 @@ void OrderHandler::StopAllTrading(const string& sDespString, bool bSetEvent)
 }
 
 // System: stop all tarding
-void OrderHandler::StopInitOrder(const string& sDespString)
+void OrderHandler::StopInitOrder(const std::string& sDespString)
 {
     DBG->LogPrint(0, "INFO: StopInitOrder(): " + sDespString + ", eOdrHdlStat=" + cSpdAlgo->odrHdlStatToString(eOdrHdlStat));
    

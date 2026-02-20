@@ -15,16 +15,16 @@ void BGServiceHandler::Init(OrderHandler * cO, DBGClass * cD, DBSQLHandler * cDS
         lBEntryNumUpdateEvent.clear();
 
         if (DBG) DBG->LogPrint(0, "BGServiceHandler::Init() completed successfully.");  
-        cout<<"BGServiceHandler::Initilized"<<endl;      
+        std::cout<<"BGServiceHandler::Initilized"<<std::endl;      
         
     }
-    catch (exception cE)
-    { cout<<"BGServiceHandler::Init() Failed."<<endl; }
+    catch (const std::exception& cE)
+    { std::cout<<"BGServiceHandler::Init() Failed: " << cE.what() << std::endl; }
 }
 
 void BGServiceHandler::Exit()
 {
-    {lock_guard<mutex> lock(oBGSLock);            
+    {std::lock_guard<std::mutex> lock(oBGSLock);            
         bThreadExit = true;            
     }
 }
@@ -32,7 +32,7 @@ void BGServiceHandler::Exit()
 void BGServiceHandler::StartThread()
 {
     // start FillbookUpdate Thread
-    thread tBGS([this](){ThreadRun();});   
+    std::thread tBGS([this](){ThreadRun();});   
     tBGS.detach();   // wait for end
     if (DBG) DBG->LogPrint(0, "BGServiceHandler thread is started");   
 }        
@@ -67,7 +67,7 @@ void BGServiceHandler::AutoSavePosition()
         {
             Spread cSpd;
             Setting cSet;
-            vector<EntryInfo> lEInfo;
+            std::vector<EntryInfo> lEInfo;
             OdrHdlPara cOHPara;
 
             // Get Parameters
@@ -79,9 +79,9 @@ void BGServiceHandler::AutoSavePosition()
             bAutoPositionSaveFlag = false;
         }
     }
-    catch (const exception& cE)
+    catch (const std::exception& cE)
     {
-        DBG->LogPrintErr("SavePosition():" + string(cE.what()));
+        DBG->LogPrintErr("SavePosition():" + std::string(cE.what()));
     }
 }
 
@@ -96,7 +96,7 @@ void BGServiceHandler::ThreadRun()
         try
         {
             // exit condition
-            {lock_guard<mutex> lock(oBGSLock);
+            {std::lock_guard<std::mutex> lock(oBGSLock);
                 if (true == bThreadExit)
                 {
                     SaveDBRcd();
@@ -106,7 +106,7 @@ void BGServiceHandler::ThreadRun()
             }
 
             // every 5 seonds, it will 
-            this_thread::sleep_for(chrono::milliseconds(500));
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
             iSystemCounter++;
             if ((iSystemCounter % 10) != 1) continue;
 
@@ -116,8 +116,8 @@ void BGServiceHandler::ThreadRun()
             // auto save position
             AutoSavePosition();
         }
-        catch (const exception& cE)
-        { DBG->LogPrintErr("BGServiceHandler::Run:" + string(cE.what())); }
+        catch (const std::exception& cE)
+        { DBG->LogPrintErr("BGServiceHandler::Run:" + std::string(cE.what())); }
     }
 }
 

@@ -11,64 +11,64 @@
 class DBGClass
 {
   private:
-  string sVersion = "1.0.0.0";
-  string sBuiltTime = "2023.10.18 16:00:00";
-  string sStartTime;
-  string sSpreadName;
+  std::string sVersion = "1.0.0.0";
+  std::string sBuiltTime = "2023.10.18 16:00:00";
+  std::string sStartTime;
+  std::string sSpreadName;
 
   // mask, writer and lock
   unsigned int logMask = 0xffff;   
-  ofstream fWriter; 
-  ofstream fSpecialWriter;   
-  mutex oDBGLock;
+  std::ofstream fWriter; 
+  std::ofstream fSpecialWriter;   
+  std::mutex oDBGLock;
 
   // parameters'
-  string dateTime = "";
-  string sOutTxt = "";
-  string sPath = "";
-  string sFileName = "";
-  string sSpecialFileName = "";
+  std::string dateTime = "";
+  std::string sOutTxt = "";
+  std::string sPath = "";
+  std::string sFileName = "";
+  std::string sSpecialFileName = "";
 
   // modification records 
-  vector<string> lM; 
+  std::vector<std::string> lM; 
 
-  CMM cCmm[1];
-  SpreadAlgo cSpdAlgo[1];
+  CMM cCmm;
+  SpreadAlgo cSpdAlgo;
 
   public:
   DBGClass();
   ~DBGClass();
-  void Init(const string& sSpdName, InitCfg&);
+  void Init(const std::string& sSpdName, InitCfg&);
   void InitZTraderDBG(InitCfg&);
-  void LogPrint(int, const string&);  
-  void DBERRLogPrint(const string&);
-  void LogPrintErr(const string&);
-  void LogPrintEntryInfoList(vector<EntryInfo>&, int);
-  void LogPrintTimerList(vector<TimerDef>&);
+  void LogPrint(int, const std::string&);  
+  void DBERRLogPrint(const std::string&);
+  void LogPrintErr(const std::string&);
+  void LogPrintEntryInfoList(std::vector<EntryInfo>&, int);
+  void LogPrintTimerList(std::vector<TimerDef>&);
   void LogPrintSpreadSpec(Spread&);
   void LogPrintLegSpec(Spread&, int);
-  void LogPrintPairList(vector<PairDef>&);
+  void LogPrintPairList(std::vector<PairDef>&);
   void LogPrintSetting(Setting& cSetting);
-  void LogPrintDBRcd(vector<FillObj>&, vector<SpdFillObj>&, vector<CycleInfo>&, vector<Statistics>&);
-  void LogPrintDBError(vector<FillObj>&, vector<SpdFillObj>&, vector<CycleInfo>&, vector<Statistics>&);
+  void LogPrintDBRcd(std::vector<FillObj>&, std::vector<SpdFillObj>&, std::vector<CycleInfo>&, std::vector<Statistics>&);
+  void LogPrintDBError(std::vector<FillObj>&, std::vector<SpdFillObj>&, std::vector<CycleInfo>&, std::vector<Statistics>&);
   void PrintLogHeader();
   void SetModRec(void);
   inline void LogPrintQtyPrice(int iLevel, Spread& cSpread)
   {          
       for (int i = 0; i < cSpread.cLegs.size(); i++)
       {                             
-          LogPrint(iLevel, "Leg" + to_string(i) + "," + cSpread.cLegs[i].sContract  + 
-              ", Bid=" + to_string(cSpread.cLegs[i].dBidP) + "(" + to_string(cSpread.cLegs[i].iBidQ) + ")" +
-              ", Ask=" + to_string(cSpread.cLegs[i].dAskP) + "(" + to_string(cSpread.cLegs[i].iAskQ) + ")");
+          LogPrint(iLevel, "Leg" + std::to_string(i) + "," + cSpread.cLegs[i].sContract  + 
+              ", Bid=" + std::to_string(cSpread.cLegs[i].dBidP) + "(" + std::to_string(cSpread.cLegs[i].iBidQ) + ")" +
+              ", Ask=" + std::to_string(cSpread.cLegs[i].dAskP) + "(" + std::to_string(cSpread.cLegs[i].iAskQ) + ")");
       }
   }
-  inline string GetStartTimeStr()
+  inline std::string GetStartTimeStr()
   {
     return sStartTime;
   }
-  inline string GetVersion()
+  inline std::string GetVersion()
   { 
-    {lock_guard<mutex> lock(oDBGLock);   
+    {std::lock_guard<std::mutex> lock(oDBGLock);   
     return sVersion;
     }  
   }

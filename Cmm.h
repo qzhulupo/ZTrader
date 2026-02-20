@@ -5,6 +5,7 @@
 #include <sql.h>  // needs to be in front
 #include <sqlext.h>
 #include <sqltypes.h>
+#include <iomanip>
 
 #include <cstring>   // For memset()
 #include <unistd.h>
@@ -13,6 +14,7 @@
 #include <netinet/in.h>
 #include <netdb.h>
 #include <arpa/inet.h>
+
 
 #include <filesystem>
 #include <fstream>
@@ -30,7 +32,6 @@
 #include <thread>
 
 
-using namespace std; 
 
 enum class DayOfWeek { SUNDAY, MONDAY, TUESDAY, WEDNESDAY,  THURSDAY,  FRIDAY,  SATURDAY};
 
@@ -45,87 +46,112 @@ class CMM
             return -1;
         return 0;
     }    
-    inline bool stringToBool(const string& str)   // string * can be none, make it less safer, const means one should not change the string
+    inline bool stringToBool(const std::string& str)   // string * can be none, make it less safer, const means one should not change the string
     {  
-        string lowerStr = str;
-        transform(lowerStr.begin(), lowerStr.end(), lowerStr.begin(), ::tolower);
+        std::string lowerStr = str;
+        std::transform(lowerStr.begin(), lowerStr.end(), lowerStr.begin(), ::tolower);
         if (lowerStr == "true" || lowerStr == "1") 
             return true;
         else
             return false;
     };
-    inline string boolToString(bool bS)   
+    inline std::string boolToString(bool bS)   
     {  
         if(bS == true)
             return "TRUE";
         else
             return "FALSE";      
     };
-    inline time_t stringToTimeT(const string& timestamp)   // time_t is indepentant of local time-zone
+    inline time_t stringToTimeT(const std::string& timestamp)
     {
-        tm tm = {};
-        tm.tm_isdst = 1; //Explicitly set tm_isdst to 1 to take day time saving effect
-        istringstream ss(timestamp);
-       
-        if (timestamp.length() == 8)// "HH:MM:SS" format
-        {  
-            // Get the current date
-            time_t now = time(nullptr);
-            struct tm * currentTime = localtime(&now);
-            tm.tm_year = currentTime->tm_year;
-            tm.tm_mon = currentTime->tm_mon;
-            tm.tm_mday = currentTime->tm_mday;
-            ss >> get_time(&tm, "%H:%M:%S");
+        std::tm tm{};                 // zero-initialize
+        tm.tm_isdst = -1;             // let mktime() decide DST
+
+        std::istringstream ss(timestamp);
+        if (timestamp.size() == 8)    // "HH:MM:SS"
+        {
+            // Fill in today's date (local)
+            std::time_t now = std::time(nullptr);
+            std::tm localNow{};
+            #ifdef _WIN32
+                localtime_s(&localNow, &now);
+            #else
+                localtime_r(&now, &localNow);
+            #endif
+            tm.tm_year = localNow.tm_year;
+            tm.tm_mon  = localNow.tm_mon;
+            tm.tm_mday = localNow.tm_mday;
+
+            ss >> std::get_time(&tm, "%H:%M:%S");
         }
         else
         {
-            ss >> get_time(&tm, "%Y-%m-%d %H:%M:%S");//Parse the timestamp. Here, we assume the format is "YYYY-MM-DD HH:MM:SS".    
-            if (ss.fail()) cout<<"stringToTimeT: Failed to parse timestamp"<<timestamp<<endl;
+            ss >> std::get_time(&tm, "%Y-%m-%d %H:%M:%S");
         }
-        return mktime(&tm); // Convert to time_t
-    }   
-    inline string timeToString(time_t time) 
-    {
-        struct tm * timeInfo;
-        timeInfo = localtime(&time);   
-        char buffer[20];  // Buffer should be large enough for "yyyy-mm-dd HH:MM:SS\0"
-        // Format the time into the buffer
-        strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", timeInfo);
-        // Return the formatted string
-        return std::string(buffer);
-    }    
-    inline string timeToDayString(time_t time) 
-    {
-        struct tm * timeInfo;
-        timeInfo = localtime(&time);   
-        char buffer[20];  // Buffer should be large enough for "yyyy-mm-dd HH:MM:SS\0"
-        // Format the time into the buffer
-        strftime(buffer, sizeof(buffer), "%Y-%m-%d", timeInfo);
-        // Return the formatted string
-        return std::string(buffer);
-    } 
-    inline string timeToHHMMSS(time_t timeValue) 
-    {
-        // Convert time_t to tm structure for local time
-        struct tm *localTime = localtime(&timeValue);
 
-        // Create a string stream to format the time
-        std::ostringstream oss;
-        oss << put_time(localTime, "%H:%M:%S");
+        if (ss.fail())
+        {
+            std::cout << "stringToTimeT: Failed to parse timestamp: " << timestamp << std::endl;
+            return (time_t)-1; // or throw, if you prefer
+        }
 
-        // Return the formatted string
-        return oss.str();
+        // mktime interprets tm as LOCAL time and applies DST based on tm_isdst
+        return std::mktime(&tm);
     }  
-    inline string getStratSerialCode() 
+    inline std::string timeToString(time_t t)
+    {
+        std::tm tmStruct{};
+
+    #ifdef _WIN32
+        localtime_s(&tmStruct, &t);
+    #else
+        localtime_r(&t, &tmStruct);
+    #endif
+
+        char buffer[20];  // "YYYY-MM-DD HH:MM:SS" = 19 chars + null
+        std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &tmStruct);
+
+        return std::string(buffer);
+    }
+    inline std::string timeToDayString(time_t t)
+    {
+        std::tm tmStruct{};
+
+    #ifdef _WIN32
+        localtime_s(&tmStruct, &t);
+    #else
+        localtime_r(&t, &tmStruct);
+    #endif
+
+        char buffer[11];  // "YYYY-MM-DD" = 10 chars + null
+        std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", &tmStruct);
+
+        return std::string(buffer);
+    }
+    inline std::string timeToHHMMSS(time_t t)
+    {
+        std::tm tmStruct{};
+
+    #ifdef _WIN32
+        localtime_s(&tmStruct, &t);
+    #else
+        localtime_r(&t, &tmStruct);
+    #endif
+
+        std::ostringstream oss;
+        oss << std::put_time(&tmStruct, "%H:%M:%S");
+        return oss.str();
+    }
+    inline std::string getStratSerialCode() 
     {
         // Get the current time
-        auto now = chrono::system_clock::now();
+        auto now = std::chrono::system_clock::now();
         
         // Convert to time_t to get calendar time
-        time_t currentTime = chrono::system_clock::to_time_t(now);
+        time_t currentTime = std::chrono::system_clock::to_time_t(now);
         
         // Convert to milliseconds
-        auto milliseconds = chrono::duration_cast<chrono::milliseconds>(now.time_since_epoch()) % 1000;
+        auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
         
         // Create a tm struct for the local time
         tm localTime;
@@ -141,46 +167,69 @@ class CMM
         
         return ss.str();
     }
-    inline string creatCurrentTimeStamp()
+   inline std::string creatCurrentTimeStamp()
     {
-        auto now = chrono::system_clock::now();  // Convert to time_t to use with std::put_time
-        auto duration = now.time_since_epoch();   // Get the duration since epoch in milliseconds
-        auto milliseconds = chrono::duration_cast<chrono::milliseconds>(duration) % 1000;
-        auto time_point = chrono::system_clock::to_time_t(now); // Convert to time_t to use with std::put_time
-        tm time_info = *localtime(&time_point);  // Convert to tm struct
-        ostringstream oss;
-        oss << put_time(&time_info, "%Y.%m.%d_%H.%M.%S") << '_' << setfill('0') << setw(3) << milliseconds.count(); // Format the time including milliseconds
-        return oss.str();
+        auto now = std::chrono::system_clock::now();
+        auto duration = now.time_since_epoch();
+        auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(duration) % 1000;
 
+        time_t tt = std::chrono::system_clock::to_time_t(now);
+
+        std::tm tmStruct{};
+    #ifdef _WIN32
+        localtime_s(&tmStruct, &tt);
+    #else
+        localtime_r(&tt, &tmStruct);
+    #endif
+
+        std::ostringstream oss;
+        oss << std::put_time(&tmStruct, "%Y.%m.%d_%H.%M.%S")
+            << '_' << std::setfill('0') << std::setw(3) << milliseconds.count();
+
+        return oss.str();
     }
     inline time_t GetTodaySettlementTime(time_t cSettleTime)
-    {        
-        struct tm* originalTm = localtime(&cSettleTime);
-        int hour = originalTm->tm_hour;
-        int minute = originalTm->tm_min;
-        int second = originalTm->tm_sec;
-
-        // Get current time and adjust it to today's date
-        time_t now = time(nullptr);
-        struct tm* todayTm = localtime(&now);
-
-        // Set today's date with the original time's hour, minute, and second
-        todayTm->tm_hour = hour;
-        todayTm->tm_min = minute;
-        todayTm->tm_sec = second;
-
-        // Convert back to time_t
-        time_t oldSettlementTime = mktime(todayTm);
-
-        time_t cCurTime = time(0);
-        if (oldSettlementTime > cCurTime)
-            return oldSettlementTime;
-        else
-            return oldSettlementTime+86400;
-    }
-    inline string arrayToString(int arr[], int iSize)
     {
-        string result;
+        // 1) Extract hour/min/sec from cSettleTime (local time)
+        std::tm settleTm{};
+    #ifdef _WIN32
+        localtime_s(&settleTm, &cSettleTime);
+    #else
+        localtime_r(&cSettleTime, &settleTm);
+    #endif
+        int hour = settleTm.tm_hour;
+        int minute = settleTm.tm_min;
+        int second = settleTm.tm_sec;
+
+        // 2) Get today's date (local time)
+        time_t now = time(nullptr);
+        std::tm todayTm{};
+    #ifdef _WIN32
+        localtime_s(&todayTm, &now);
+    #else
+        localtime_r(&now, &todayTm);
+    #endif
+
+        // 3) Combine today's date + settlement time
+        todayTm.tm_hour = hour;
+        todayTm.tm_min  = minute;
+        todayTm.tm_sec  = second;
+        todayTm.tm_isdst = -1; // let mktime determine DST
+
+        time_t settlementToday = mktime(&todayTm);
+
+        // 4) If already passed, use tomorrow
+        if (settlementToday > now)
+            return settlementToday;
+
+        // add one day and normalize again (DST-safe)
+        todayTm.tm_mday += 1;
+        todayTm.tm_isdst = -1;
+        return mktime(&todayTm);
+    }
+    inline  std::string arrayToString(int arr[], int iSize)
+    {
+        std::string result;
         for (size_t i = 0; i < iSize; ++i) 
         {
             result += std::to_string(arr[i]);
@@ -189,9 +238,9 @@ class CMM
         }
         return result;
     }
-    inline string arrayToString(double arr[], int iSize)
+    inline std::string arrayToString(double arr[], int iSize)
     {
-        string result;
+        std::string result;
         for (size_t i = 0; i < iSize; ++i) 
         {
             result += doubleToString(arr[i]);
@@ -200,9 +249,9 @@ class CMM
         }
         return result;
     }
-    inline string arrayToString(string arr[], int iSize)
+    inline std::string arrayToString(std::string arr[], int iSize)
     {
-        string result;
+        std::string result;
         for (size_t i = 0; i < iSize; ++i) 
         {
             result += arr[i];
@@ -211,15 +260,21 @@ class CMM
         }
         return result;
     }
-    inline DayOfWeek getDayOfWeek(time_t timestamp) 
+   inline DayOfWeek getDayOfWeek(time_t timestamp)
     {
-        struct tm *timeInfo;
-        timeInfo = localtime(&timestamp);
-        return static_cast<DayOfWeek>(timeInfo->tm_wday);
+        std::tm tmStruct{};
+
+    #ifdef _WIN32
+        localtime_s(&tmStruct, &timestamp);
+    #else
+        localtime_r(&timestamp, &tmStruct);
+    #endif
+
+        return static_cast<DayOfWeek>(tmStruct.tm_wday);
     }
-    inline bool containsSubstring(const string& str, const string& substr) 
-    { return str.find(substr) != string::npos;}
-    inline string replaceSubstring(string str, const std::string& toReplace, const std::string& replaceWith) 
+    inline bool containsSubstring(const std::string& str, const std::string& substr) 
+    { return str.find(substr) != std::string::npos;}
+    inline std::string replaceSubstring(std::string str, const std::string& toReplace, const std::string& replaceWith) 
     {
         size_t pos = str.find(toReplace);
         while (pos != std::string::npos) {
@@ -228,7 +283,7 @@ class CMM
         }
         return str;
     }
-    inline string roundToAndConvertToString(double number) // keep up to 10 valid number
+    inline std::string roundToAndConvertToString(double number) // keep up to 10 valid number
     {
         // Round the number to the nearest fifth decimal place
         double roundedNumber = std::round(number * 10000000000.0) / 10000000000.0;
@@ -245,13 +300,13 @@ class CMM
         }
         return str;
     }
-    inline vector<string> splitString(const string& str, const string& delimiter) 
+    inline  std::vector<std::string> splitString(const std::string& str, const std::string& delimiter) 
     {
-        vector<string> tokens;
+        std::vector<std::string> tokens;
         size_t start = 0;
         size_t end = str.find(delimiter);
 
-        while (end != string::npos) {
+        while (end != std::string::npos) {
             tokens.push_back(str.substr(start, end - start));
             start = end + delimiter.length();
             end = str.find(delimiter, start);
@@ -264,6 +319,7 @@ class CMM
     inline time_t SQLTimestampToTimeT(const SQL_TIMESTAMP_STRUCT& sqlTimestamp) 
     {
         struct tm timeInfo = {};
+        timeInfo.tm_isdst = -1;
         timeInfo.tm_year = sqlTimestamp.year - 1900;  // tm_year is years since 1900
         timeInfo.tm_mon = sqlTimestamp.month - 1;     // tm_mon is 0-based (0 = January)
         timeInfo.tm_mday = sqlTimestamp.day;
@@ -275,21 +331,21 @@ class CMM
         time_t timeValue = mktime(&timeInfo);
         return timeValue;
     }
-    inline string roundToDigitString(double value, int k) 
+    inline  std::string roundToDigitString(double value, int k) 
     {
         // Round to the 10th digit after the decimal
         long iBase = pow(10, k); 
         double roundedValue = std::round(value * iBase) / iBase;
         // Convert to string with fixed precision
-        ostringstream oss;
-        oss << fixed << setprecision(k) << roundedValue;
+        std::ostringstream oss;
+        oss << std::fixed << std::setprecision(k) << roundedValue;
         return oss.str();
     }
-    inline string doubleToString(double value)
+    inline std::string doubleToString(double value)
     {
-        ostringstream oss;
+        std::ostringstream oss;
         oss << std::fixed << std::setprecision(8) << value;  // Use a high precision to capture the full value
-        string str = oss.str();
+        std::string str = oss.str();
         str.erase(str.find_last_not_of('0') + 1, std::string::npos);
 
          // If there’s a trailing dot after removing zeros, remove it as well
@@ -299,16 +355,16 @@ class CMM
         return str;
     }  
 
-    inline string GetHostName() 
+    inline std::string GetHostName() 
     { 
         char hostname[1024];  // Buffer to store the hostname
         memset(hostname, 0, sizeof(hostname));  // Clear the buffer
     
         // Get the hostname
         if (gethostname(hostname, sizeof(hostname)) == 0) {
-            return string(hostname);  // Convert C-string to std::string and return
+            return std::string(hostname);  // Convert C-string to std::string and return
         } else {
-            throw runtime_error("Error getting hostname");  // Handle error
+            throw std::runtime_error("Error getting hostname");  // Handle error
         }
        
     }
@@ -331,12 +387,12 @@ class CMM
 
         // Bind the socket to the port
         if (bind(sockfd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
-            cerr << "Error: Failed to bind socket to port " << port << endl;
+            std::cerr << "Error: Failed to bind socket to port " << port << std::endl;
             close(sockfd);  // Close the socket if bind fails
             return -1;
         }       
 
-        cout << "UDP socket created and binded to port " << port << endl;
+        std::cout << "UDP socket created and binded to port " << port << std::endl;
         return sockfd;  // Return the socket file descriptor
     }
 
@@ -364,7 +420,7 @@ class CMM
         
         // Check for errors
         if (receivedBytes < 0) {
-            cerr << "Error: Failed to receive data" << endl;
+            std::cerr << "Error: Failed to receive data" << std::endl;
             return -1;  // Return -1 to indicate an error
         }
 
@@ -372,7 +428,7 @@ class CMM
     }
 
     // Function to send a packet
-    inline bool sendUDPPacket(int udpSocket, const string& ipAddress, unsigned short port, const string& message) 
+    inline bool sendUDPPacket(int udpSocket, const std::string& ipAddress, unsigned short port, const std::string& message) 
     {
         struct sockaddr_in destAddr;
         memset(&destAddr, 0, sizeof(destAddr));  // Clear the address structure
@@ -391,7 +447,7 @@ class CMM
         
         // Check for errors in sending
         if (sentBytes < 0) {
-            std::cerr << "sendUDPPacket Error: Failed to send message" << "ipAddress"<<ipAddress<<":"<<port<<","<<udpSocket<<","<<message<<endl;
+            std::cerr << "sendUDPPacket Error: Failed to send message" << "ipAddress"<<ipAddress<<":"<<port<<","<<udpSocket<<","<<message<< std::endl;
             return false;  // Return false if sending fails
         }
 
@@ -404,39 +460,12 @@ class CMM
     {
         if (sock >= 0) {
             close(sock);  // Close the socket using close() in Linux
-            cout << "Socket closed successfully." << endl;
+            std::cout << "Socket closed successfully." << std::endl;
         } else {
-            cerr << "Invalid socket descriptor." << endl;
+            std::cerr << "Invalid socket descriptor." << std::endl;
         }
     }
-
-    /*inline string GetHostIpAddr()
-    {   
-        char hostname[256];  // Buffer to hold the hostname
-        if (gethostname(hostname, sizeof(hostname)) != 0) {
-            std::cerr << "Error: Unable to get hostname" << std::endl;
-            return "";  // Return an empty string on error
-        }
-
-        struct addrinfo hints, *res;
-        memset(&hints, 0, sizeof(hints));  // Clear hints structure
-        hints.ai_family = AF_INET;         // IPv4
-        hints.ai_socktype = SOCK_STREAM;    // TCP (not used but required)
-
-        // Get address info
-        if (getaddrinfo(hostname, nullptr, &hints, &res) != 0) {
-            std::cerr << "Error: Unable to get IP address" << std::endl;
-            return "";  // Return an empty string on error
-        }
-
-        // Convert the first address to a string
-        char ip[INET_ADDRSTRLEN];  // Buffer for the IP address string
-        struct sockaddr_in* sockaddr = reinterpret_cast<struct sockaddr_in*>(res->ai_addr);
-        inet_ntop(AF_INET, &(sockaddr->sin_addr), ip, sizeof(ip));
-
-        freeaddrinfo(res);  // Free the address info
-        return std::string(ip);  // Return the IP address as a string
-    }*/
+    
 
    inline std::string GetHostIpAddr() 
    {
@@ -470,11 +499,11 @@ class CMM
     }
     
 
-    string trim(const string& str) 
+    inline std::string trim(const std::string& str) 
     {
         size_t first = str.find_first_not_of(" \n\r\t");
         size_t last = str.find_last_not_of(" \n\r\t");
-        return (first == string::npos) ? "" : str.substr(first, (last - first + 1));
+        return (first == std::string::npos) ? "" : str.substr(first, (last - first + 1));
     } 
 };
 

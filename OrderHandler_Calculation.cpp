@@ -24,8 +24,8 @@ double OrderHandler::CalculateInstruPrice(int iLeg)
 {
     if ((0 == cSpread.cLegs[iLeg].iBidQ) || (0 == cSpread.cLegs[iLeg].iAskQ))
     {
-        DBG->LogPrintErr("CalculateInstruPrice(): Instr[" + to_string(iLeg) + "], AskQ=" + to_string(cSpread.cLegs[iLeg].iAskQ) + 
-            ", BidQ=" + to_string(cSpread.cLegs[iLeg].iBidQ));
+        DBG->LogPrintErr("CalculateInstruPrice(): Instr[" + std::to_string(iLeg) + "], AskQ=" + std::to_string(cSpread.cLegs[iLeg].iAskQ) + 
+            ", BidQ=" + std::to_string(cSpread.cLegs[iLeg].iBidQ));
         return INVALID_DECIMAL;
     }
 
@@ -47,7 +47,7 @@ double OrderHandler::CalculateInstruPrice(int iLeg)
 
     //  calculate the delta
     if (cSpread.cLegs[iLeg].dTickSize <= 0)
-    { DBG->LogPrintErr("CalculateInstruPrice(): invalid dTickSize=" + to_string(cSpread.cLegs[iLeg].dTickSize)); return INVALID_DECIMAL; }
+    { DBG->LogPrintErr("CalculateInstruPrice(): invalid dTickSize=" + std::to_string(cSpread.cLegs[iLeg].dTickSize)); return INVALID_DECIMAL; }
     int iInstrDelta = (int)round((cSpread.cLegs[iLeg].dAskP - cSpread.cLegs[iLeg].dBidP) / cSpread.cLegs[iLeg].dTickSize);
     if (iInstrDelta <= 0) return dPm;
 
@@ -170,10 +170,10 @@ void OrderHandler::CalculateAvHedgeDuration(double dHedgeStartTime, int iLegId)
     cSpread.cLegs[iLegId].dAvHedgeDuration = (cSpread.cLegs[iLegId].dAvHedgeDuration * cSpread.cLegs[iLegId].iHedgeNum + dHedgeDuration) / (cSpread.cLegs[iLegId].iHedgeNum + 1);
     cSpread.cLegs[iLegId].iHedgeNum++;
 
-    DBG->LogPrint(0, "INFO: iLegId=" + to_string(iLegId)
-        + ", HedgeDuration=" + to_string(dHedgeDuration)
-        + ", AvHedgeDuration=" + to_string(cSpread.cLegs[iLegId].dAvHedgeDuration)
-        + ", iHedgeCounter=" + to_string(cSpread.cLegs[iLegId].iHedgeNum));
+    DBG->LogPrint(0, "INFO: iLegId=" + std::to_string(iLegId)
+        + ", HedgeDuration=" + std::to_string(dHedgeDuration)
+        + ", AvHedgeDuration=" + std::to_string(cSpread.cLegs[iLegId].dAvHedgeDuration)
+        + ", iHedgeCounter=" + std::to_string(cSpread.cLegs[iLegId].iHedgeNum));
 }
 
 // Statistics: Calculate expected fill price
@@ -227,10 +227,10 @@ void OrderHandler::CalculateExpectedFillPrice(int iEId, OdrTp eOdrTp)
         }
     }
 
-    DBG->LogPrint(0, "INFO: Entry=" + to_string(lEntryInfo[iEId].iEntry) +
+    DBG->LogPrint(0, "INFO: Entry=" + std::to_string(lEntryInfo[iEId].iEntry) +
         ", OdrTp=" + cSpdAlgo->odrTpToString(eOdrTp) +
         ", ExpectFillPrice=" + cCmm->arrayToString(lEntryInfo[iEId].dExpectFillPrice, iLegN) +
-        ", WLeg=" + to_string(cSpread.iWLegId));
+        ", WLeg=" + std::to_string(cSpread.iWLegId));
     DBG->LogPrintQtyPrice(0, cSpread);     
 }
 
@@ -275,12 +275,12 @@ int OrderHandler::CalculateHLegOdrQ(int iEId, int iLegId, OdrTp eOdrTp)
         int iHedgeQty = iTargetHoldQ - (lEntryInfo[iEId].iHold[iLegId] + iPotentialFillQ);
         if (iPotentialFillQ != 0)
         {
-            DBG->LogPrint(0, "INFO: Entry=" + to_string(lEntryInfo[iEId].iEntry) +
-                ", LegId=" + to_string(iLegId) +
-                ", TargetQ=" + to_string(iTargetHoldQ) +
+            DBG->LogPrint(0, "INFO: Entry=" + std::to_string(lEntryInfo[iEId].iEntry) +
+                ", LegId=" + std::to_string(iLegId) +
+                ", TargetQ=" + std::to_string(iTargetHoldQ) +
                 ", HoldQ=" + cCmm->arrayToString(lEntryInfo[iEId].iHold, iLegN) +
-                ", HedgeQ=" + to_string(iHedgeQty) +
-                ", PotentialFillQ=" + to_string(iPotentialFillQ));
+                ", HedgeQ=" + std::to_string(iHedgeQty) +
+                ", PotentialFillQ=" + std::to_string(iPotentialFillQ));
         }
 
         if (0 == iHedgeQty) return 0;
@@ -300,14 +300,14 @@ int OrderHandler::CalculateHLegOdrQ(int iEId, int iLegId, OdrTp eOdrTp)
         }
         return iHedgeQty;
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("CalculateHLegOdrQ():" + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("CalculateHLegOdrQ():" + std::string(cE.what())); }
     StopAllTrading("WrongHedgeQty", true);
     return 0;
 }    
 
 // CutLoss: calculate the work leg price for cut loss
-string OrderHandler::CalculateLegPrcForBBOEixt(int iLegId, int iOdrQ)
+std::string OrderHandler::CalculateLegPrcForBBOEixt(int iLegId, int iOdrQ)
 {
     // calculate the price                     
     if (0 == iOdrQ) return INVALID_STR;
@@ -319,13 +319,13 @@ string OrderHandler::CalculateLegPrcForBBOEixt(int iLegId, int iOdrQ)
         dWLegP = cSpread.cLegs[iLegId].dBidP;
     else
         dWLegP = cSpread.cLegs[iLegId].dAskP;
-    string sWLegP = cSpread.cLegs[iLegId].GetRoundPrice(RoundPrcTp::Nearest, dWLegP);          
+    std::string sWLegP = cSpread.cLegs[iLegId].GetRoundPrice(RoundPrcTp::Nearest, dWLegP);          
 
     return sWLegP;
 }
 
 // Order: get the price of the hedge leg order (for init, exit and spec orders)  
-string OrderHandler::CalculateHedgeLegOdrPrc(int iLegId, int iNewOrderQty, PricingTp eTp)
+std::string OrderHandler::CalculateHedgeLegOdrPrc(int iLegId, int iNewOrderQty, PricingTp eTp)
 {
     double dPrice = 0;
     double dTickPrice = cSpread.cLegs[iLegId].dTickSize;
@@ -335,20 +335,20 @@ string OrderHandler::CalculateHedgeLegOdrPrc(int iLegId, int iNewOrderQty, Prici
         if ((cSpread.cLegs[iLegId].iBidQ <= abs(iNewOrderQty)) && (eTp == PricingTp::UpdatePrc))
             dPrice = cSpread.cLegs[iLegId].dBidP - dTickPrice; // retreat
         else // BBO
-            dPrice = min(cSpread.cLegs[iLegId].dAskP - dTickPrice, cSpread.cLegs[iLegId].dBidP);
+            dPrice = std::min(cSpread.cLegs[iLegId].dAskP - dTickPrice, cSpread.cLegs[iLegId].dBidP);
     }
     else
     {
         if ((cSpread.cLegs[iLegId].iAskQ <= abs(iNewOrderQty)) && (eTp == PricingTp::UpdatePrc))
             dPrice = cSpread.cLegs[iLegId].dAskP + dTickPrice;  // retreat
         else
-            dPrice = max(cSpread.cLegs[iLegId].dBidP + dTickPrice, cSpread.cLegs[iLegId].dAskP);
+            dPrice = std::max(cSpread.cLegs[iLegId].dBidP + dTickPrice, cSpread.cLegs[iLegId].dAskP);
     }
     return cSpread.cLegs[iLegId].GetRoundPrice(RoundPrcTp::Nearest, dPrice);
 }
 
 // Order Price:
-string OrderHandler::CalcualteInitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp)
+std::string OrderHandler::CalcualteInitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp)
 {
 
     double dTickPrice = cSpread.cLegs[iLegId].dTickSize;
@@ -356,28 +356,28 @@ string OrderHandler::CalcualteInitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ,
     if (iOdrQ > 0)
     {
         if ((cSpread.cLegs[iLegId].iBidQ <= abs(iOdrQ)) && (eTp == PricingTp::UpdatePrc))
-            dPrice = min(dPrice, cSpread.cLegs[iLegId].dBidP - dTickPrice);  // retreat
+            dPrice = std::min(dPrice, cSpread.cLegs[iLegId].dBidP - dTickPrice);  // retreat
         else // BBO
         {
-            dPrice = min(dPrice, cSpread.cLegs[iLegId].dBidP);
-            dPrice = min(dPrice, cSpread.cLegs[iLegId].dAskP - dTickPrice);
+            dPrice = std::min(dPrice, cSpread.cLegs[iLegId].dBidP);
+            dPrice = std::min(dPrice, cSpread.cLegs[iLegId].dAskP - dTickPrice);
         }
     }
     else
     {
         if ((cSpread.cLegs[iLegId].iAskQ <= abs(iOdrQ)) && (eTp == PricingTp::UpdatePrc))
-            dPrice = max(cSpread.cLegs[iLegId].dAskP + dTickPrice, dPrice);  // retreat if only myself
+            dPrice = std::max(cSpread.cLegs[iLegId].dAskP + dTickPrice, dPrice);  // retreat if only myself
         else// BBO
         {
-            dPrice = max(dPrice, cSpread.cLegs[iLegId].dAskP);
-            dPrice = max(dPrice, cSpread.cLegs[iLegId].dBidP + dTickPrice);
+            dPrice = std::max(dPrice, cSpread.cLegs[iLegId].dAskP);
+            dPrice = std::max(dPrice, cSpread.cLegs[iLegId].dBidP + dTickPrice);
         }
     }
     return cSpread.cLegs[iLegId].GetRoundPrice(RoundPrcTp::Nearest, dPrice);
 }
 
 
-string OrderHandler::CalcualteExitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp)
+std::string OrderHandler::CalcualteExitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ, PricingTp eTp)
 {
     double dPrice = lEntryInfo[iEId].dExitLegPrc[iLegId];
     if (true == cSpread.bExitBBO)
@@ -386,21 +386,21 @@ string OrderHandler::CalcualteExitWorkLegOdrPrc(int iLegId, int iEId, int iOdrQ,
         if (iOdrQ > 0)
         {
             if ((cSpread.cLegs[iLegId].iBidQ <= abs(iOdrQ)) && (eTp == PricingTp::UpdatePrc))
-                dPrice = min(dPrice, cSpread.cLegs[iLegId].dBidP - dTickPrice);  // retreat
+                dPrice = std::min(dPrice, cSpread.cLegs[iLegId].dBidP - dTickPrice);  // retreat
             else // BBO
             {
-                dPrice = min(dPrice, cSpread.cLegs[iLegId].dBidP);
-                dPrice = min(dPrice, cSpread.cLegs[iLegId].dAskP - dTickPrice);
+                dPrice = std::min(dPrice, cSpread.cLegs[iLegId].dBidP);
+                dPrice = std::min(dPrice, cSpread.cLegs[iLegId].dAskP - dTickPrice);
             }
         }
         else
         {
             if ((cSpread.cLegs[iLegId].iAskQ <= abs(iOdrQ)) && (eTp == PricingTp::UpdatePrc))
-                dPrice = max(cSpread.cLegs[iLegId].dAskP + dTickPrice, dPrice);  // retreat if only myself
+                dPrice = std::max(cSpread.cLegs[iLegId].dAskP + dTickPrice, dPrice);  // retreat if only myself
             else// BBO
             {
-                dPrice = max(dPrice, cSpread.cLegs[iLegId].dAskP);
-                dPrice = max(dPrice, cSpread.cLegs[iLegId].dBidP + dTickPrice);
+                dPrice = std::max(dPrice, cSpread.cLegs[iLegId].dAskP);
+                dPrice = std::max(dPrice, cSpread.cLegs[iLegId].dBidP + dTickPrice);
             }
         }
     }
@@ -420,7 +420,7 @@ double OrderHandler::CalculateAvSpdFillPrice(double dPrc[])
         else
         {
             dRslt += cSpread.cLegs[i].dMlt * (cSpread.cLegs[i].dAskP + cSpread.cLegs[i].dBidP) / 2;
-            DBG->LogPrint(0, "INFO: CalculateAvSpdFillPrice(): Wrong dLastFillPrice for leg" + to_string(i) + ", use market price instead.");
+            DBG->LogPrint(0, "INFO: CalculateAvSpdFillPrice(): Wrong dLastFillPrice for leg" + std::to_string(i) + ", use market price instead.");
         }
     }
     return dRslt;
@@ -457,7 +457,7 @@ void OrderHandler::CalculateMAPrice()
         {
             // adjust window size if the stage changed
             if (cSpread.iAutoExitStageId >= cSetting.lMASch_StopInit.size())
-            { DBG->LogPrintErr("CalculateMAPrice: Wrong parameters, cSpread.iAutoExitStageId=" + to_string(cSpread.iAutoExitStageId) + ", lMASch_StopInit.size()=" + to_string(cSetting.lMASch_StopInit.size())); return; }
+            { DBG->LogPrintErr("CalculateMAPrice: Wrong parameters, cSpread.iAutoExitStageId=" + std::to_string(cSpread.iAutoExitStageId) + ", lMASch_StopInit.size()=" + std::to_string(cSetting.lMASch_StopInit.size())); return; }
 
             if (cSpread.iAutoExitStageId < cSetting.lMASch_StopInit.size() - 1)
             {
@@ -477,18 +477,18 @@ void OrderHandler::CalculateMAPrice()
                         if (cSpread.cLegs[iLegId].dTheoreticPrc != INVALID_DECIMAL)
                             cSpread.cLegs[iLegId].dMaP = cSpread.cLegs[iLegId].dTheoreticPrc - dMult * (cSpread.cLegs[iLegId].dTheoreticPrc - cSpread.cLegs[iLegId].dMaP);
                     }
-                    DBG->LogPrint(0, "INFO: StageId=" + to_string(cSpread.iAutoExitStageId)
-                        + ", OldAutoExitWinSize=" + to_string(dOldAutoExitWinSize)
-                        + ", AutoExitWinSize=" + to_string(cSpread.dAutoExitWinSize)
-                        + ", SpdPrice=" + to_string(cSpread.dSpdP)
-                        + ", oldMa=" + to_string(dOldMA)
-                        + ", newMa=" + to_string(cSpread.GetSpdMaP()));
+                    DBG->LogPrint(0, "INFO: StageId=" + std::to_string(cSpread.iAutoExitStageId)
+                        + ", OldAutoExitWinSize=" + std::to_string(dOldAutoExitWinSize)
+                        + ", AutoExitWinSize=" + std::to_string(cSpread.dAutoExitWinSize)
+                        + ", SpdPrice=" + std::to_string(cSpread.dSpdP)
+                        + ", oldMa=" + std::to_string(dOldMA)
+                        + ", newMa=" + std::to_string(cSpread.GetSpdMaP()));
                 }
             }
         }
     }
-    catch (const exception& cE)
-    { DBG->LogPrintErr("CalculateMAPrice(): " + string(cE.what())); }
+    catch (const std::exception& cE)
+    { DBG->LogPrintErr("CalculateMAPrice(): " + std::string(cE.what())); }
 }
 
 // Potential PL
